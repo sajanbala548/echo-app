@@ -1,7 +1,7 @@
 /* Echo service worker: makes the app installable and fully offline.
    It only caches Echo's own files. It never sends or receives user data.
    Bump VERSION whenever index.html or echo-model.js changes. */
-const VERSION = 'echo-v1';
+const VERSION = 'echo-v2';
 const FILES = ['./', './index.html', './echo-model.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 

@@ -2,7 +2,9 @@
 
 A HOSA Diagnostics by Design (AI in Healthcare) project: an app that helps friends look out for each other's mental health.
 
-**Open the app:** see the GitHub Pages link in this repository's About section.
+**Open the app:** https://sajanbala548.github.io/echo-app/
+
+**Install it:** on iPhone, open the link in Safari, tap Share, then Add to Home Screen. On Android or a laptop in Chrome/Edge, tap **Install Echo** on the welcome screen (or Install app in the browser menu). Once installed it works offline.
 
 - All analysis runs on your own device. Audio is erased right after analysis, and nothing you say or record is uploaded.
 - This site only delivers the app files. Check-in data stays in your browser's storage on your own phone.

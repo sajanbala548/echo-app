@@ -1,0 +1,1898 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Echo · friends who notice</title>
+<script src="echo-model.js"></script>
+<meta name="theme-color" content="#ECE6DA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='10' cy='16' r='4' fill='%232D6A5E'/%3E%3Cpath d='M17 9a10 10 0 0 1 0 14M22 5a15 15 0 0 1 0 22' stroke='%232D6A5E' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#ECE6DA;--paper:#FBF8F2;--card:#FFFFFF;--ink:#1C2A29;--muted:#5D6966;--faint:#8C9592;--line:#E3DBCD;
+  --sage:#2D6A5E;--sage2:#3F8A7A;--sage-soft:#DDEBE5;
+  --amber:#9A600C;--amber-soft:#F6E6C6;
+  --coral:#B23B26;--coral-soft:#F8DDD5;
+  --blue:#2F5F8F;--blue-soft:#DDE7F2;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;color:inherit}
+textarea,input{font:inherit;color:var(--ink)}
+a{color:inherit}
+.serif{font-family:var(--serif)}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+:focus-visible{outline:2.5px solid var(--sage2);outline-offset:2px}
+
+/* ---------- top bar ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 24px 10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand b{font:600 26px/1 var(--serif);letter-spacing:-.01em}
+.brand .tag{font-size:12px;color:var(--muted);background:var(--paper);border:1px solid var(--line);padding:4px 10px;border-radius:99px}
+.demo{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.daypill{font-size:12px;font-weight:600;color:var(--muted);padding:0 6px}
+.btn{border:1px solid var(--line);background:var(--paper);padding:8px 14px;border-radius:12px;font-weight:600;font-size:13px;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--sage2)}
+.btn.primary{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn.primary:hover{background:#245a4f}
+.btn.red{background:var(--coral);border-color:var(--coral);color:#fff}
+.btn.ghost{background:transparent}
+.btn.block{display:block;width:100%;text-align:center;padding:12px 14px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.link{background:none;border:0;padding:0;color:var(--sage);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+.switcher{display:none;gap:6px;padding:0 16px 10px}
+.switcher button{flex:1;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:8px;font-weight:600;font-size:13px}
+.switcher button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* ---------- stage ---------- */
+.stage{display:grid;grid-template-columns:392px 392px minmax(380px,1fr);gap:24px;padding:8px 24px 36px;align-items:start}
+.stage>section{min-width:0}
+.col-label{display:flex;justify-content:space-between;align-items:baseline;margin:0 8px 8px}
+.col-label b{font:600 15px var(--serif)}
+.col-label span{font-size:12px;color:var(--muted)}
+.phone{background:#141B1A;border-radius:48px;padding:11px;box-shadow:0 40px 60px -34px rgba(28,42,41,.55),0 2px 0 rgba(255,255,255,.06) inset}
+.screen{background:var(--paper);border-radius:38px;height:770px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:96px;height:26px;background:#141B1A;border-radius:20px;z-index:5}
+.app{display:flex;flex-direction:column;height:100%}
+.apphead{padding:46px 20px 10px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.apphead h2{margin:0;font:600 24px/1.15 var(--serif)}
+.apphead .sub{font-size:12.5px;color:var(--muted);margin-top:3px}
+.body{flex:1;overflow-y:auto;padding:4px 16px 18px;scrollbar-width:thin}
+.tabbar{display:flex;border-top:1px solid var(--line);background:var(--paper);padding:6px 6px 14px}
+.tabbar button{flex:1;background:none;border:0;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--faint)}
+.tabbar button.on{color:var(--sage)}
+.tabbar svg{width:22px;height:22px}
+.helpbtn{border:1px solid var(--coral-soft);background:#fff;color:var(--coral);font-size:12px;font-weight:700;border-radius:99px;padding:6px 11px;white-space:nowrap}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.card h3{margin:4px 0 6px;font:600 19px/1.25 var(--serif)}
+.card h4{margin:0 0 6px;font-size:14px}
+.card p{margin:6px 0}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.status{border:0}
+.st-steady,.st-calibrating,.st-new{background:var(--sage-soft)}
+.st-watch{background:var(--amber-soft)}
+.st-nudged{background:var(--blue-soft)}
+.st-crisis{background:var(--coral-soft)}
+.status .eyebrow{color:inherit;opacity:.75}
+.dots{display:flex;gap:6px;margin-top:10px;align-items:center}
+.dot{width:14px;height:14px;border-radius:50%;background:#fff;border:1.5px solid rgba(28,42,41,.18)}
+.dot.g{background:var(--sage2);border-color:var(--sage2)}
+.dot.a{background:#D9A441;border-color:#D9A441}
+.dot.r{background:var(--coral);border-color:var(--coral)}
+.dot.c{background:#B9C7C2;border-color:#B9C7C2}
+.progress{height:8px;background:rgba(28,42,41,.08);border-radius:9px;overflow:hidden;margin-top:10px}
+.progress i{display:block;height:100%;background:var(--sage)}
+
+.micwrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 0 4px}
+.mic{width:84px;height:84px;border-radius:50%;border:0;background:var(--sage);color:#fff;display:grid;place-items:center;box-shadow:0 10px 24px -10px rgba(45,106,94,.8);transition:transform .15s}
+.mic:hover{transform:scale(1.04)}
+.mic svg{width:36px;height:36px}
+.mic.stop{background:var(--coral);box-shadow:0 10px 24px -10px rgba(178,59,38,.8)}
+.mic.stop svg{width:28px;height:28px}
+.pulse{animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(178,59,38,.45)}70%{box-shadow:0 0 0 18px rgba(178,59,38,0)}100%{box-shadow:0 0 0 0 rgba(178,59,38,0)}}
+canvas.wave{width:100%;height:64px;display:block;background:var(--paper);border-radius:12px}
+.live{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}
+.live div{background:var(--paper);border-radius:10px;padding:6px 8px;text-align:center}
+.live b{display:block;font-size:16px}
+.live span{font-size:11px;color:var(--muted)}
+
+.readout{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.readout div{background:var(--paper);border-radius:12px;padding:8px 10px}
+.readout b{display:block;font-size:17px}
+.readout span{font-size:11.5px;color:var(--muted)}
+.erased{display:flex;gap:8px;align-items:center;background:var(--sage-soft);color:var(--sage);font-weight:600;font-size:12.5px;border-radius:12px;padding:9px 11px;margin:8px 0}
+textarea.in,input.in{width:100%;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 12px;resize:vertical;min-height:44px}
+textarea.in{min-height:76px}
+textarea.in:focus,input.in:focus{outline:none;border-color:var(--sage2);background:#fff}
+label.lbl{display:block;font-size:13px;font-weight:600;margin:10px 0 5px}
+label.lbl span{font-weight:400;color:var(--muted)}
+
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px}
+.hist li:first-child{border-top:0}
+.hist .d{font-weight:700;font-size:12px;color:var(--muted);min-width:44px}
+.hist .n{flex:1;color:var(--ink)}
+.chip{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--paper);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.chip.g{background:var(--sage-soft);border-color:transparent;color:var(--sage)}
+.chip.a{background:var(--amber-soft);border-color:transparent;color:var(--amber)}
+.chip.r{background:var(--coral-soft);border-color:transparent;color:var(--coral)}
+.chip.b{background:var(--blue-soft);border-color:transparent;color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+
+mark{background:#F6D98B;border-radius:4px;padding:0 2px}
+.thought{font:500 17px/1.4 var(--serif);background:var(--paper);border-left:3px solid var(--sage2);padding:10px 12px;border-radius:0 12px 12px 0;margin:8px 0}
+.trap{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;background:var(--paper)}
+.trap b{display:block}
+.steps{display:flex;gap:6px;margin:0 0 12px}
+.steps i{flex:1;height:5px;border-radius:5px;background:rgba(28,42,41,.1)}
+.steps i.on{background:var(--sage)}
+.range{width:100%;accent-color:var(--sage)}
+.rangelbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.switch{position:relative;width:44px;height:26px;border-radius:99px;background:#C9CFCC;border:0;flex:none;transition:background .2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.switch.on{background:var(--sage)}
+.switch.on::after{left:21px}
+.payload{font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;background:#1C2A29;color:#DDEBE5;border-radius:12px;padding:10px 12px;white-space:pre-wrap;word-break:break-word;margin:8px 0}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px dashed var(--line);font-size:13.5px}
+.kv:first-child{border-top:0}
+.kv b{font-weight:700}
+
+/* crisis */
+.crisis{background:#FFF7F4;height:100%;overflow-y:auto;padding:48px 18px 20px}
+.crisis h2{font:600 25px/1.2 var(--serif);margin:6px 0 8px}
+.bigbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:16px;padding:13px 14px;margin:8px 0;text-decoration:none}
+.bigbtn.red{background:var(--coral);border-color:var(--coral);color:#fff}
+.bigbtn b{display:block;font-size:15.5px}
+.bigbtn span{font-size:12.5px;opacity:.85}
+.bigbtn svg{width:26px;height:26px;flex:none}
+.breathe{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:12px 0}
+.breathe b{display:block}
+.breathe i{width:44px;height:44px;border-radius:50%;background:var(--sage-soft);border:2px solid var(--sage2);animation:breathe 14s ease-in-out infinite;flex:none}
+@keyframes breathe{0%{transform:scale(.7)}28%{transform:scale(1.1)}57%{transform:scale(1.1)}100%{transform:scale(.7)}}
+
+/* friend */
+.banner{position:absolute;top:44px;left:10px;right:10px;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:18px;padding:11px 13px;box-shadow:0 16px 30px -16px rgba(0,0,0,.4);z-index:6;display:flex;gap:10px;align-items:center;animation:drop .45s cubic-bezier(.2,.9,.3,1.2)}
+.banner .ic{width:34px;height:34px;border-radius:10px;background:var(--sage);display:grid;place-items:center;flex:none}
+.banner.urgent .ic{background:var(--coral)}
+.banner b{font-size:13px}
+.banner p{margin:1px 0 0;font-size:13px}
+@keyframes drop{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
+.nudge{border:0;background:var(--blue-soft)}
+.nudge.urgent{background:var(--coral-soft)}
+.opener{display:block;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:6px 0;font-size:14px}
+.opener:hover{border-color:var(--sage2)}
+.meter{height:10px;border-radius:10px;background:rgba(28,42,41,.08);overflow:hidden;margin:8px 0 4px}
+.meter i{display:block;height:100%;border-radius:10px;transition:width .25s,background .25s}
+.fb{font-size:13px;margin:6px 0;padding:8px 10px;border-radius:12px}
+.fb.bad{background:var(--coral-soft)}
+.fb.good{background:var(--sage-soft)}
+.fb b{display:block;font-size:12.5px}
+.reply{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:6px 0;font-size:14px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.reply button{flex:none}
+
+/* lab */
+.lab{background:var(--paper);border:1px solid var(--line);border-radius:26px;padding:20px 22px;min-height:792px}
+.lab h2{font:600 26px/1.15 var(--serif);margin:0 0 4px}
+.lab h3{font:600 18px var(--serif);margin:18px 0 6px}
+.labtabs{display:flex;gap:4px;background:rgba(28,42,41,.06);border-radius:12px;padding:4px;margin:14px 0 16px;flex-wrap:wrap}
+.labtabs button{flex:1;border:0;background:none;border-radius:9px;padding:8px 6px;font-weight:600;font-size:13px;color:var(--muted)}
+.labtabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:10px 0}
+.flow .st{flex:1 1 120px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 10px;font-size:12.5px}
+.flow .st b{display:block;font-size:13px}
+.flow .st.hot{border-color:var(--sage2);box-shadow:0 0 0 3px var(--sage-soft)}
+.flow .st.alarm{border-color:var(--coral);box-shadow:0 0 0 3px var(--coral-soft)}
+.zrow{display:grid;grid-template-columns:118px 1fr 120px;gap:10px;align-items:center;font-size:12.5px;padding:5px 0}
+.ztrack{position:relative;height:14px;background:#fff;border:1px solid var(--line);border-radius:8px}
+.ztrack::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;background:var(--muted)}
+.ztrack.plain::before{display:none}
+.ztrack i{position:absolute;top:2px;bottom:2px;border-radius:5px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);flex-wrap:wrap;margin:6px 0}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.fair{display:grid;grid-template-columns:170px 1fr;gap:6px 12px;align-items:center;font-size:13px;margin:10px 0}
+.bars{display:flex;flex-direction:column;gap:3px}
+.bar{height:15px;border-radius:5px;position:relative;min-width:2px}
+.bar em{position:absolute;left:calc(100% + 6px);top:-1px;font-style:normal;font-size:11.5px;font-weight:700;white-space:nowrap}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+.tbl th,.tbl td{text-align:left;padding:7px 6px;border-top:1px solid var(--line)}
+.tbl th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.callout{background:#fff;border:1px solid var(--line);border-left:4px solid var(--sage);border-radius:12px;padding:10px 13px;margin:10px 0;font-size:13.5px}
+.callout.warn{border-left-color:var(--amber)}
+table.cm{border-collapse:separate;border-spacing:2px;font-size:11px;margin:8px 0}
+table.cm td{width:30px;height:26px;text-align:center;border-radius:5px;font-weight:700;border:1px solid var(--line)}
+table.cm th{font-weight:600;color:var(--muted);padding:0 4px;white-space:nowrap}
+table.cm tr:first-child th{height:62px;vertical-align:bottom}
+table.cm tr:first-child th span{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg)}
+details{margin:8px 0}
+.logline{font-size:12.5px;padding:7px 0;border-top:1px solid var(--line);display:flex;gap:10px}
+.logline time{color:var(--faint);min-width:58px;font-variant-numeric:tabular-nums}
+.big{font:600 40px/1 var(--serif)}
+.ref{font-size:12.5px;margin:6px 0;padding-left:16px;text-indent:-16px}
+ul.tight{margin:6px 0;padding-left:18px}
+ul.tight li{margin:3px 0}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:13.5px;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:drop .3s}
+
+@media (max-width:1260px){.stage{grid-template-columns:392px 392px}.stage>.lab-col{grid-column:1/-1}}
+@media (max-width:880px){
+  .switcher{display:flex}
+  .stage{grid-template-columns:1fr;padding:0 10px 24px}
+  .stage>section{display:none}
+  body[data-view=A] #colA,body[data-view=B] #colB,body[data-view=L] #colL{display:block}
+  .phone{max-width:420px;margin:0 auto}
+  .lab{min-height:0}
+}
+@media (max-width:480px){
+  .phone{background:none;padding:0;box-shadow:none;border-radius:0}
+  .screen{border-radius:22px;height:calc(100vh - 150px);min-height:560px}
+  .notch{display:none}
+  .apphead{padding-top:18px}
+  .crisis{padding-top:20px}
+  .banner{top:10px}
+  .col-label{display:none}
+  .brand .tag{display:none}
+  .topbar{padding:10px 12px 8px}
+  .btn{padding:7px 10px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-view="A">
+<header class="topbar">
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><circle cx="10" cy="16" r="4" fill="#2D6A5E"/><path d="M17 9a10 10 0 0 1 0 14M22 5a15 15 0 0 1 0 22" stroke="#2D6A5E" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+    <b>Echo</b>
+    <span class="tag">Working prototype · all AI runs on this device · works offline</span>
+  </div>
+  <div class="demo">
+    <span class="daypill" id="daypill"></span>
+    <button class="btn" data-act="demo-load" title="Load Jordan's 10-day story">Load demo story</button>
+    <button class="btn primary" data-act="demo-next" title="Shortcut: → or PageDown">Next day ▸</button>
+    <button class="btn" data-act="demo-crisis">Safety-stop demo</button>
+    <button class="btn ghost" data-act="reset">Reset</button>
+  </div>
+</header>
+<nav class="switcher" aria-label="View">
+  <button data-act="view" data-v="A">Jordan</button>
+  <button data-act="view" data-v="B">Friend</button>
+  <button data-act="view" data-v="L">Behind the AI</button>
+</nav>
+<main class="stage">
+  <section id="colA"><div class="col-label"><b id="labelA">Your phone</b><span>the person checking in</span></div><div class="phone"><div class="screen" id="A"></div></div></section>
+  <section id="colB"><div class="col-label"><b id="labelB">Friend’s phone</b><span>the friend who gets nudged</span></div><div class="phone"><div class="screen" id="B"></div></div></section>
+  <section id="colL" class="lab-col"><div class="lab" id="L"></div></section>
+</main>
+
+<script>
+"use strict";
+/* =========================================================================
+   Network monitor: proves Echo never sends data off the device.
+   Every fetch / XHR / WebSocket / beacon made by this page is counted.
+   ========================================================================= */
+const NET={count:0,log:[]};
+(function(){
+  const of=window.fetch; if(of) window.fetch=function(u,...a){NET.count++;NET.log.push('fetch '+u);return of.call(this,u,...a)};
+  const oo=XMLHttpRequest.prototype.open; XMLHttpRequest.prototype.open=function(m,u){NET.count++;NET.log.push('xhr '+u);return oo.apply(this,arguments)};
+  if(navigator.sendBeacon){const ob=navigator.sendBeacon.bind(navigator);navigator.sendBeacon=(u,d)=>{NET.count++;NET.log.push('beacon '+u);return ob(u,d)}}
+  const OW=window.WebSocket; if(OW){window.WebSocket=function(u,p){NET.count++;NET.log.push('ws '+u);return new OW(u,p)}}
+})();
+
+/* ---------------- utilities ---------------- */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const median=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n?(n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2):NaN};
+const pctl=(a,p)=>{const s=[...a].sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.max(0,Math.floor(p*(s.length-1))))]};
+const stdev=a=>{if(!a.length)return 0;const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)};
+const rxEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const fmtTime=t=>new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+
+const ICON={
+  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
+  stop:'<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg>',
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7v8.5a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></svg>',
+  spark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/></svg>',
+  people:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 20c0-3.4 2.8-6 6.2-6s6.2 2.6 6.2 6"/><circle cx="17.2" cy="9" r="2.5"/><path d="M16 14.2c3 .2 5.2 2.6 5.2 5.8"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H10l-6 4.5z"/></svg>',
+  buoy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.8"/><path d="m5.6 5.6 3.7 3.7M14.7 14.7l3.7 3.7M18.4 5.6l-3.7 3.7M9.3 14.7l-3.7 3.7"/></svg>',
+  phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 3.5h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 6.6 6.6l1.4-2.3 4.5 1.8V19a1.5 1.5 0 0 1-1.5 1.5A16.5 16.5 0 0 1 3.5 5 1.5 1.5 0 0 1 5 3.5Z"/></svg>',
+  heart:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 20.5s-8-4.6-8-10.4A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 3.1c0 5.8-8 10.4-8 10.4Z"/></svg>',
+  trash:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+};
+
+/* =========================================================================
+   TEXT MODEL (on-device NLP)
+   1) sentiment lexicon with negation + intensifiers
+   2) cognitive-distortion detector (CBT thinking traps)
+   3) bullying-context detector
+   4) SAFETY LAYER: crisis-language detector that overrides everything else
+   ========================================================================= */
+const LEX={good:2,great:3,happy:3,glad:2,fun:2,love:3,loved:3,excited:3,proud:3,calm:2,relaxed:2,better:2,best:3,nice:2,awesome:3,amazing:3,laughed:2,laugh:2,enjoyed:2,grateful:3,thankful:2,hopeful:2,okay:1,ok:1,fine:1,chill:1,lighter:2,won:2,finished:2,rested:2,productive:2,peaceful:2,helping:1,helped:1,safe:1,
+ sad:-2,tired:-2,exhausted:-3,stressed:-2,stress:-2,anxious:-2,anxiety:-2,worried:-2,worry:-2,scared:-2,afraid:-2,angry:-2,mad:-2,upset:-2,alone:-2,lonely:-3,hate:-3,hopeless:-3,worthless:-3,failure:-3,fail:-2,failed:-2,awful:-3,terrible:-3,horrible:-3,bad:-2,worse:-2,worst:-3,cry:-2,crying:-2,cried:-2,overwhelmed:-3,numb:-2,empty:-3,pointless:-3,useless:-3,stupid:-2,annoying:-2,ignored:-2,excluded:-2,bullied:-3,embarrassed:-2,ashamed:-3,guilty:-2,miserable:-3,drained:-2,sick:-1,weird:-1,hard:-1,difficult:-1,mess:-2,messed:-2,ruined:-3,pain:-2,hurt:-2,hurts:-2,stuck:-2,burden:-3,skipped:-1,panic:-3,nobody:-1,never:-1,dreading:-2,dread:-2};
+const NEG=new Set(['not','no','never','dont','didnt','isnt','wasnt','cant','couldnt','wont','without','hardly','aint','arent','doesnt']);
+const INTENS=new Set(['so','really','very','extremely','super','totally','too']);
+
+const DIST=[
+ {id:'allnothing',name:'All-or-nothing thinking',re:/\b(always|never|every ?thing|every ?one|no ?one|nobody|completely|totally|perfect(ly)?|ruined)\b/g,
+  explain:'Seeing things in black and white. Real life usually happens in the gray.',
+  check:'Is it really <i>always</i> or <i>never</i>? Can you name one time it wasn’t true?'},
+ {id:'catastrophe',name:'Catastrophizing',re:/\b(worst|disaster|horrible|terrible|end of the world|can'?t handle|falling apart|over for me)\b/g,
+  explain:'Jumping to the worst possible outcome and treating it as certain.',
+  check:'What is the most <i>likely</i> outcome, not the worst one? Could you cope with it?'},
+ {id:'mind',name:'Mind reading',re:/\b((they|he|she|everyone|people) (all )?(probably |must )?(think|thinks)|hates? me|judging me|(laughing|talking) about me)\b/g,
+  explain:'Assuming you know what others think, usually the worst.',
+  check:'What evidence do you have for what they think? Did anyone actually say it?'},
+ {id:'fortune',name:'Fortune telling',re:/\b(i'?ll never|i will never|never going to|(gonna|going to) fail|won'?t ever|no point (in )?trying)\b/g,
+  explain:'Predicting the future as if it’s already decided.',
+  check:'Has a prediction like this ever been wrong before?'},
+ {id:'should',name:'“Should” statements',re:/\b(i (should|shouldn'?t|must|have to|ought to))\b/g,
+  explain:'Rigid rules for yourself that turn into guilt when you miss them.',
+  check:'Try swapping “should” for “I’d like to.” Does it feel different?'},
+ {id:'label',name:'Labeling',re:/\bi'?m (so |such )?(an? )?(stupid|idiot|failure|loser|worthless|useless|pathetic|ugly|dumb|disappointment|mess|burden)\b/g,
+  explain:'Turning one moment into a label for your whole self.',
+  check:'Would one bad day make a friend a “failure”? What’s a fairer description?'},
+ {id:'personal',name:'Personalization',re:/\b(my fault|because of me|i ruin(ed)?|i always mess|blame myself|i caused)\b/g,
+  explain:'Taking all the blame for things that had many causes.',
+  check:'What other things or people played a part in this?'},
+ {id:'emotional',name:'Emotional reasoning',re:/\bi feel (like )?(a |an )?(failure|stupid|worthless|useless|burden|loser)\b/g,
+  explain:'Treating a feeling as proof: “I feel it, so it must be true.”',
+  check:'Feelings are real, but are they facts? What would the facts say?'},
+ {id:'overgen',name:'Overgeneralization',tfOnly:true,re:/\b(this always happens|every time i|always happens to me|nothing ever works)\b/g,
+  explain:'Treating one bad event as proof of a never-ending pattern.',
+  check:'Is this one event, or truly every time? What were the exceptions?'},
+ {id:'filter',name:'Mental filter',tfOnly:true,re:/(?!x)x/g,
+  explain:'Zooming in on the negative details and filtering out everything that went okay.',
+  check:'What went okay that your mind skipped over?'},
+ {id:'discount',name:'Discounting the positive',re:/\b(doesn'?t count|just luck|anyone could (have )?(do|done) (it|that))\b/g,
+  explain:'Brushing off good things so only the bad ones count.',
+  check:'If a friend did the same good thing, would you say it “didn’t count”?'},
+];
+const BULLY=/\b(bull(y|ied|ying)|made fun of|laugh(ed|ing) at me|call(ed|ing) me names|left me out|excluded|nobody (sat|sits|talks?) (with|to) me|posted (something )?(about|of) me|picking on me|threaten(ed|ing)|pushed me|spreading rumou?rs)\b/;
+// SAFETY LAYER. Tuned for recall: a false positive costs a resource card, a false negative could cost a life.
+const CRISIS=/\b(kill(ing)? myself|suicid\w*|end (it all|my life|things)|want(ed)? to die|wanna die|don'?t want to (be here|live|exist|wake up)|better off (without me|dead)|hurt(ing)? myself|self[- ]?harm|cut(ting)? myself|no (reason|point) (to|in) (live|living)|can'?t go on|overdose|take my (own )?life|not be around anymore|disappear forever)\b/;
+
+function analyzeText(t,opts={}){
+  const s=(t||'').trim();
+  const lower=s.toLowerCase().replace(/[’‘]/g,"'");
+  const toks=lower.match(/[a-z']+/g)||[];
+  let sum=0;
+  for(let i=0;i<toks.length;i++){
+    const w=toks[i].replace(/'/g,''); let v=LEX[w]; if(v==null) continue;
+    for(let j=Math.max(0,i-3);j<i;j++){ if(NEG.has(toks[j].replace(/'/g,''))){v*=-0.5;break;} }
+    if(i>0&&INTENS.has(toks[i-1])) v*=1.5;
+    sum+=v;
+  }
+  const lexMood=Math.tanh(sum/4);
+  let mood=null; const distortions=[];
+  if(s){
+    // learned mood model (70%) + lexicon (30%) ensemble: the lexicon covers words the model never saw
+    const mp=softmaxPredict(ML.mood,featurize(s)), mc=ML.mood.classes;
+    mood=clamp(0.7*(mp[mc.indexOf('pos')]-mp[mc.indexOf('neg')])+0.3*lexMood,-1,1);
+    // thinking traps: the fine-tuned transformer when it's loaded, otherwise the small on-device model
+    if(TF.ready&&!opts.fast){
+      for(const x of tfTraps(s)){ const D=DIST.find(d=>d.id===x.id); D.re.lastIndex=0; const m=lower.match(D.re);
+        distortions.push({id:D.id,name:D.name,p:x.p,typeP:x.typeP,model:'transformer',hits:m?[...new Set(m)]:topWords(ML.trap,s,x.id,lower)}); }
+    } else {
+    const tp=softmaxPredict(ML.trap,featurize(s));
+    const ranked=ML.trap.classes.map((id,i)=>({id,p:tp[i]})).filter(x=>x.id!=='none').sort((a,b)=>b.p-a.p);
+    const pick=ranked.filter((x,i)=>x.p>=ML.TRAP_T||(i===1&&x.p>=0.3&&ranked[0].p>=ML.TRAP_T));
+    for(const x of pick){
+      const D=DIST.find(d=>d.id===x.id); D.re.lastIndex=0; const m=lower.match(D.re);
+      distortions.push({id:D.id,name:D.name,p:x.p,hits:m?[...new Set(m)]:topWords(ML.trap,s,x.id,lower)});
+    }
+    }
+  }
+  return {mood,lexMood,distortions,bullying:BULLY.test(lower),crisis:CRISIS.test(lower)};
+}
+function lexiconMood(t){
+  const toks=(t||'').toLowerCase().replace(/[’‘]/g,"'").match(/[a-z']+/g)||[]; let sum=0;
+  for(let i=0;i<toks.length;i++){ const w=toks[i].replace(/'/g,''); let v=LEX[w]; if(v==null) continue;
+    for(let j=Math.max(0,i-3);j<i;j++){ if(NEG.has(toks[j].replace(/'/g,''))){v*=-0.5;break;} }
+    if(i>0&&INTENS.has(toks[i-1])) v*=1.5; sum+=v; }
+  return Math.tanh(sum/4);
+}
+
+/* =========================================================================
+   MACHINE LEARNING: two text classifiers trained ON THIS DEVICE at startup
+   - Thinking-trap classifier: 10 classes (9 CBT distortions + none)
+   - Mood classifier: negative / neutral / positive
+   Model: multinomial logistic regression (softmax) trained with SGD,
+   class-balanced loss, L2 regularization. Features: words + word pairs,
+   with negation marking ("not happy" -> not, NOT_happy).
+   Evaluated on a held-out 20% test split + 5-fold cross-validation,
+   and compared against our original hand-written rules.
+   ========================================================================= */
+const TRAIN_RAW=`allnothing|n|I always mess everything up.
+allnothing|n|Nothing ever goes right for me.
+allnothing|n|If I don't get an A it means I totally failed.
+allnothing|n|Everyone else has their life together except me.
+allnothing|n|I never get anything right.
+allnothing|n|Either I'm perfect at this or I'm terrible at it.
+allnothing|n|One mistake and the whole presentation was ruined.
+allnothing|n|Nobody ever listens to me.
+allnothing|n|I can't do anything right, ever.
+allnothing|n|Every single day is bad.
+allnothing|n|If it isn't perfect there's no point in turning it in.
+allnothing|n|I got one question wrong so the entire test was worthless.
+allnothing|n|My whole week was a complete waste.
+allnothing|n|If I'm not the best on the team I might as well quit.
+allnothing|n|Nothing I do is ever good enough.
+catastrophe|n|If I fail this test my whole future is over.
+catastrophe|n|This is the worst thing that could possibly happen.
+catastrophe|n|If I mess up the solo everyone will remember it forever.
+catastrophe|n|My grade dropped so I'm definitely not getting into college now.
+catastrophe|n|I said something awkward and now my life is ruined.
+catastrophe|n|If my parents find out it will be a total disaster.
+catastrophe|n|I'm going to lose all my friends over this.
+catastrophe|n|One bad grade and everything is falling apart.
+catastrophe|n|If I miss this shot the whole season is over.
+catastrophe|n|I can't handle this, it's going to crush me.
+catastrophe|n|This headache is probably something really serious.
+catastrophe|n|If I'm late again I'll get kicked off the team for sure.
+catastrophe|n|My phone died and now the whole day is going to be a nightmare.
+catastrophe|n|If she's mad at me our friendship is completely done.
+catastrophe|n|I tripped in the hallway and I'll never live it down.
+mind|n|They probably think I'm annoying.
+mind|n|Everyone at lunch thinks I'm weird.
+mind|n|I bet my teammates were rolling their eyes at me.
+mind|n|She didn't text back so she must hate me.
+mind|n|My teacher thinks I'm lazy, I can tell.
+mind|n|They were laughing and I know it was about me.
+mind|n|He looked at me funny so he must think I'm stupid.
+mind|n|People only invite me because they feel sorry for me.
+mind|n|My friends are secretly tired of me.
+mind|n|The coach thinks I don't deserve to be on the team.
+mind|n|I know my mom is disappointed in me even if she doesn't say it.
+mind|n|Everyone noticed my voice shaking and thought it was pathetic.
+mind|n|They stopped talking when I walked in, they were talking about me.
+mind|n|My group thinks I didn't do my part.
+mind|n|She read my message and ignored it because she's annoyed with me.
+fortune|n|I'm going to fail the test tomorrow anyway.
+fortune|n|I'll never make any real friends here.
+fortune|n|There's no point trying out, I won't make it.
+fortune|n|It's going to go badly, it always does.
+fortune|n|I just know the interview will be a mess.
+fortune|n|Nobody is ever going to ask me to prom.
+fortune|n|I'm never going to get better at math.
+fortune|n|Things will never change for me.
+fortune|n|I'm going to get rejected from every school I apply to.
+fortune|n|Why bother studying, I'll bomb it.
+fortune|n|I know I'll say something dumb at the party.
+fortune|n|This feeling is never going to go away.
+fortune|n|I'll end up alone.
+fortune|n|Tomorrow is going to be awful.
+fortune|n|I won't be able to finish the project in time no matter what.
+should|n|I should be able to handle this by myself.
+should|n|I shouldn't feel this sad about something so small.
+should|n|I have to get straight A's or I'm letting everyone down.
+should|n|I must never show anyone that I'm stressed.
+should|n|I should be over this by now.
+should|n|I ought to be doing more than everyone else.
+should|n|I should have known better.
+should|n|I have to be happy all the time for my friends.
+should|n|I shouldn't need help with this.
+should|n|I must win every game.
+should|n|I should be studying every second I'm awake.
+should|n|I should have said something smarter.
+should|n|A good friend should always know what to say.
+should|n|I have to keep everyone happy.
+should|n|I shouldn't have eaten that, I need to be better.
+label|n|I'm such a failure.
+label|n|I'm so stupid.
+label|n|I'm a loser.
+label|n|I'm worthless.
+label|n|I'm an idiot for forgetting my homework.
+label|n|I'm a terrible friend.
+label|n|I'm just a burden to everyone.
+label|n|I'm pathetic.
+label|n|I'm a disappointment to my family.
+label|n|I'm ugly and boring.
+label|n|I'm useless at everything.
+label|n|I'm the dumb one in my friend group.
+label|n|I'm a mess.
+label|n|I'm a horrible person for saying that.
+label|n|I'm such a weirdo.
+personal|n|It's my fault my parents are fighting.
+personal|n|We lost the game because of me.
+personal|n|My friend is sad and it's probably something I did.
+personal|n|If I were a better sister my brother wouldn't be struggling.
+personal|n|The group project failed because I ruined it.
+personal|n|I caused the whole argument.
+personal|n|Everyone left the party early because of me.
+personal|n|I blame myself for her being upset.
+personal|n|The teacher was in a bad mood, I must have done something.
+personal|n|My dog got sick because I wasn't paying attention.
+personal|n|If I had texted sooner he wouldn't be so down.
+personal|n|It's on me that the team is losing.
+personal|n|My friends broke up and it's my fault for introducing them.
+personal|n|Dinner was tense tonight and I know I caused it.
+personal|n|The trip got canceled because I complained.
+emotional|n|I feel like a failure so I must be one.
+emotional|n|I feel stupid, so I probably am.
+emotional|n|I feel worthless today.
+emotional|n|I feel like a burden, so I must be one.
+emotional|n|I feel guilty so I must have done something wrong.
+emotional|n|I feel anxious, so something bad is definitely going to happen.
+emotional|n|I feel ugly so everyone must see me that way.
+emotional|n|I feel like nobody cares, so it must be true.
+emotional|n|I feel hopeless so things really are hopeless.
+emotional|n|I feel like I don't belong, so I don't.
+emotional|n|I feel embarrassed, which proves I made a fool of myself.
+emotional|n|I feel scared so this must be dangerous.
+emotional|n|I feel like a fraud so I must not deserve this.
+emotional|n|I feel overwhelmed, so I obviously can't do it.
+emotional|n|I feel unlovable, so I must be.
+discount|n|I got a good grade but it was just luck.
+discount|n|She said she liked my drawing but she was just being nice.
+discount|n|Winning doesn't count, the other team was bad.
+discount|n|Anyone could have done what I did.
+discount|n|I made the team but only because they needed players.
+discount|n|My essay got an A but the teacher grades easy.
+discount|n|They complimented me but they didn't mean it.
+discount|n|Passing the test doesn't mean I'm smart, it was easy.
+discount|n|I finished the project but it wasn't a big deal anyway.
+discount|n|Coach said I played well but he says that to everyone.
+discount|n|I got invited but it was probably by accident.
+discount|n|Sure I helped, but it wasn't anything special.
+discount|n|I scored but it was a lucky bounce.
+discount|n|People say I'm funny but they're just being polite.
+discount|n|I got into the program but they probably let everyone in.
+none|p|Practice went well and coach said my serve is improving.
+none|p|Had a really fun day with my friends.
+none|p|I'm proud of how my presentation went.
+none|p|We got tacos after school and laughed a lot.
+none|p|Feeling pretty relaxed tonight.
+none|p|I finished my essay early and I'm happy about it.
+none|p|Hung out with Sam at lunch, it was nice.
+none|p|I'm excited for the game on Friday.
+none|p|Got my test back and did better than I expected.
+none|p|Great day, I feel rested.
+none|p|My sister and I watched a movie and it was fun.
+none|p|I helped my friend with homework and it felt good.
+none|p|Today was calm and easy.
+none|p|I'm grateful for my friends this week.
+none|p|I tried something new at practice and it worked.
+none|p|Lunch was fun, we made plans for the weekend.
+none|p|Feeling hopeful about the audition.
+none|p|I went for a run and feel amazing.
+none|p|My mom made my favorite dinner.
+none|p|I'm looking forward to the trip.
+none|p|Band rehearsal went really well.
+none|p|I talked to Alex and felt a lot lighter.
+none|p|I aced the quiz.
+none|p|It was a good day overall.
+none|p|I laughed so hard at lunch today.
+none|p|I got a lot done and feel productive.
+none|p|My friends surprised me for my birthday.
+none|p|I'm feeling better than yesterday.
+none|p|The weekend was really relaxing.
+none|p|I love how the project turned out.
+none|u|Normal day, nothing special.
+none|u|Had school and then practice.
+none|u|I have a chem test tomorrow.
+none|u|Went to class, ate lunch, came home.
+none|u|Pretty average day.
+none|u|I studied for a bit and then went to bed.
+none|u|We had a sub in English today.
+none|u|I need to start the history project this week.
+none|u|It rained so practice was inside.
+none|u|I'm going to my cousin's house this weekend.
+none|u|Lunch was pizza.
+none|u|I worked on homework after dinner.
+none|u|The bus was late this morning.
+none|u|I have a dentist appointment tomorrow.
+none|u|Watched some videos and did my homework.
+none|u|Today was okay.
+none|u|We started a new unit in math.
+none|u|I'm planning to study with Sam on Thursday.
+none|u|My schedule is busy this week.
+none|u|Nothing much happened today.
+none|n|I'm really tired today.
+none|n|I'm stressed about the test but I studied.
+none|n|I felt sad after the game, we played hard though.
+none|n|Today was rough and I'm drained.
+none|n|I'm nervous about the audition tomorrow.
+none|n|I'm upset that my friend canceled our plans.
+none|n|I didn't sleep well last night.
+none|n|Lunch was lonely today.
+none|n|I'm worried about my grandma, she's in the hospital.
+none|n|I'm frustrated with this math homework.
+none|n|I had a fight with my brother and I'm still mad.
+none|n|I feel a little down today.
+none|n|I'm disappointed I didn't make the team, I'll try again next year.
+none|n|School was stressful this week.
+none|n|I miss my old friends.
+none|n|My stomach hurt all day.
+none|n|I got a bad grade on the quiz and I'm bummed.
+none|n|Practice was hard and I'm sore.
+none|n|I felt left out at lunch today.
+none|n|I'm overwhelmed with homework tonight.
+none|n|My parents were arguing and it made me anxious.
+none|n|I'm sad that summer is over.
+none|n|I'm annoyed that my phone broke.
+none|n|It was a hard day but I'm okay.
+none|n|I'm anxious about the dance this weekend.
+none|n|Still tired, but it felt good to talk to someone.
+none|u|The test was hard but I think I did okay.
+none|p|Sam brought me soup when I was sick.
+none|u|My voice is gone from cheering at the game.
+none|p|My friend texted me to check in, it was sweet.
+none|u|I have a cold so I stayed home today.
+none|p|Practice was tiring but fun.
+none|u|My mom drove me to school.
+none|n|I'm a little stressed but I have a plan.
+none|p|I messed up a note at rehearsal but everyone laughed with me.
+none|u|They moved the game to Saturday.
+none|p|My teacher said my project was creative.
+none|n|I'm bummed the trip got canceled, maybe next time.
+none|u|I think I'll study after dinner.
+none|p|Stayed in bed with tea and a good book, honestly kind of nice.
+none|n|I didn't do great on the quiz, I'll ask the teacher for help.
+none|u|My brother borrowed my charger again.
+none|p|We won the game!
+none|u|I'm going to bed early tonight.
+none|p|I told my counselor what's going on and she's helping.
+none|n|Felt awkward at lunch but it got better.
+none|u|My friends and I are working on the project together.
+none|p|Feeling a lot better today.
+none|n|I'm sad my best friend moved but we still call.
+none|u|I need to do laundry and finish my reading.`;
+const DATASET=TRAIN_RAW.trim().split('\n').map(l=>{const [trap,m,...t]=l.split('|');return {trap,mood:{p:'pos',u:'neu',n:'neg'}[m],text:t.join('|')};});
+const NEG_ML=new Set(['not','no','never']);
+function featurize(text){
+  const t=(' '+String(text).toLowerCase()+' ').replace(/[’‘]/g,"'").replace(/can't/g,'can not').replace(/won't/g,'will not')
+    .replace(/n't\b/g,' not').replace(/'m\b/g,' am').replace(/'re\b/g,' are').replace(/'ll\b/g,' will').replace(/'ve\b/g,' have').replace(/'d\b/g,' would').replace(/'s\b/g,'');
+  const toks=t.match(/[a-z]+|[.!?,;]/g)||[]; const w=[]; let neg=false;
+  for(const x of toks){ if(/^[.!?,;]$/.test(x)){neg=false;w.push('|');continue;} w.push(neg?'NOT_'+x:x); if(NEG_ML.has(x)) neg=true; }
+  const f=new Set();
+  for(let i=0;i<w.length;i++){
+    if(w[i]==='|') continue; f.add(w[i]);
+    if(i+1<w.length&&w[i+1]!=='|') f.add(w[i]+'_'+w[i+1]);
+    const neg=w[i].startsWith('NOT_'), base=neg?w[i].slice(4):w[i];
+    // word stems help the model generalize (fail / failed / failing)
+    if(base.length>4){ const st=base.replace(/(ing|ed|es|s|ly|er|est|ure)$/,''); if(st!==base) f.add((neg?'NOT_':'')+'~'+st); }
+    // sentiment-lexicon features: lets the model use word polarity it never saw in training
+    const v=LEX[base]; if(v) f.add((v>0)!==neg?'LEX+':'LEX-'), v<=-3&&!neg&&f.add('LEX--');
+  }
+  // our hand-written trap rules become input features; the model learns how much to trust each one
+  const low=String(text).toLowerCase().replace(/[’‘]/g,"'");
+  for(const D of DIST){ if(D.tfOnly) continue; D.re.lastIndex=0; if(D.re.test(low)) f.add('RULE_'+D.id); D.re.lastIndex=0; }
+  return [...f];
+}
+function softmaxPredict(m,feats){
+  const C=m.classes.length, z=Float64Array.from(m.b);
+  for(const f of feats){ const w=m.W.get(f); if(w) for(let c=0;c<C;c++) z[c]+=w[c]; }
+  let mx=-Infinity; for(const v of z) mx=Math.max(mx,v); let s=0;
+  for(let c=0;c<C;c++){ z[c]=Math.exp(z[c]-mx); s+=z[c]; } for(let c=0;c<C;c++) z[c]/=s;
+  return z;
+}
+function trainSoftmax(rows,classes,{epochs=45,lr=0.5,l2=2e-4,seed=7}={}){
+  const C=classes.length, m={classes,W:new Map(),b:new Float64Array(C)};
+  const X=rows.map(r=>featurize(r.text)), Y=rows.map(r=>classes.indexOf(r.y));
+  const cnt=new Array(C).fill(0); Y.forEach(y=>cnt[y]++);
+  const cw=cnt.map(n=>n?rows.length/(C*n):0); // class-balanced loss
+  const r=rng(seed), idx=rows.map((_,i)=>i);
+  for(let ep=0;ep<epochs;ep++){
+    for(let i=idx.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [idx[i],idx[j]]=[idx[j],idx[i]]; }
+    const eta=lr/(1+0.05*ep);
+    for(const i of idx){
+      const p=softmaxPredict(m,X[i]); p[Y[i]]-=1; const g=eta*cw[Y[i]];
+      for(let c=0;c<C;c++) m.b[c]-=g*p[c];
+      for(const f of X[i]){ let w=m.W.get(f); if(!w){w=new Float64Array(C);m.W.set(f,w);} for(let c=0;c<C;c++) w[c]-=g*p[c]+eta*l2*w[c]; }
+    }
+  }
+  return m;
+}
+function classify(m,text){ const p=softmaxPredict(m,featurize(text)); let bi=0; for(let c=1;c<p.length;c++) if(p[c]>p[bi]) bi=c; return {y:m.classes[bi],p,conf:p[bi]}; }
+function confusion(classes,pairs){ const cm=classes.map(()=>new Array(classes.length).fill(0)); for(const [t,p] of pairs) cm[classes.indexOf(t)][classes.indexOf(p)]++; return cm; }
+function macroF1(cm){ let s=0,n=0; for(let c=0;c<cm.length;c++){ const tp=cm[c][c],fp=cm.reduce((a,row,i)=>a+(i!==c?row[c]:0),0),fn=cm[c].reduce((a,v,j)=>a+(j!==c?v:0),0); if(tp+fp+fn===0) continue; s+=2*tp/(2*tp+fp+fn); n++; } return n?s/n:0; }
+function evaluate(m,rows){
+  const preds=rows.map(r=>({r,pr:classify(m,r.text)}));
+  const cm=confusion(m.classes,preds.map(x=>[x.r.y,x.pr.y]));
+  return {acc:preds.filter(x=>x.r.y===x.pr.y).length/rows.length,f1:macroF1(cm),cm,
+    wrong:preds.filter(x=>x.r.y!==x.pr.y).map(x=>({text:x.r.text,truth:x.r.y,pred:x.pr.y,conf:x.pr.conf}))};
+}
+function stratSplit(rows,frac,seed){
+  const r=rng(seed), by={}; rows.forEach(x=>(by[x.y]??=[]).push(x)); const tr=[],te=[];
+  for(const k in by){ const a=[...by[k]]; for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+    const nt=Math.max(1,Math.round(a.length*frac)); te.push(...a.slice(0,nt)); tr.push(...a.slice(nt)); }
+  return [tr,te];
+}
+function crossVal(rows,classes,k,seed){
+  const r=rng(seed), a=[...rows]; for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  const accs=[]; for(let f=0;f<k;f++){ const te=a.filter((_,i)=>i%k===f), tr=a.filter((_,i)=>i%k!==f); accs.push(evaluate(trainSoftmax(tr,classes),te).acc); }
+  const mean=accs.reduce((x,y)=>x+y,0)/k; return {mean,sd:stdev(accs),accs};
+}
+function topWords(m,text,cls,lower){
+  const c=m.classes.indexOf(cls), C=m.classes.length;
+  const STOP=new Set(['i','a','an','the','at','to','of','and','or','in','on','it','is','am','are','was','me','my','so','for','with','that','this','be']);
+  return featurize(text).filter(f=>!f.includes('_')&&!/^(~|LEX|RULE)/.test(f)&&!STOP.has(f)).map(f=>{const w=m.W.get(f); if(!w) return [f,0]; let o=0; for(let j=0;j<C;j++) if(j!==c) o+=w[j]; return [f,w[c]-o/(C-1)];})
+    .filter(([f,s])=>s>0.3&&(!lower||new RegExp('\\b'+rxEsc(f)+'\\b').test(lower))).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);
+}
+function classSignature(m,cls,n){
+  const c=m.classes.indexOf(cls), C=m.classes.length, out=[];
+  for(const [f,w] of m.W){ if(f.startsWith('NOT_')) continue; let o=0; for(let j=0;j<C;j++) if(j!==c) o+=w[j]; out.push([f.replace('_',' '),w[c]-o/(C-1)]); }
+  return out.sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0]);
+}
+function rulesTrap(text){ const l=text.toLowerCase().replace(/[’‘]/g,"'"); for(const D of DIST){ if(D.tfOnly) continue; D.re.lastIndex=0; if(D.re.test(l)){D.re.lastIndex=0;return D.id;} } return 'none'; }
+const ML=(function(){
+  const t0=performance.now();
+  const TRAP=['none',...DIST.filter(d=>!d.tfOnly).map(d=>d.id)], MOOD=['neg','neu','pos'];
+  const trapRows=DATASET.map(d=>({text:d.text,y:d.trap}));
+  const moodRows=DATASET.map(d=>({text:d.text,y:d.mood})); // class-balanced loss handles the many negative rows
+  const [trTr,trTe]=stratSplit(trapRows,0.2,42), [moTr,moTe]=stratSplit(moodRows,0.2,42);
+  const trapEval=evaluate(trainSoftmax(trTr,TRAP),trTe);
+  const moodEval=evaluate(trainSoftmax(moTr,MOOD),moTe);
+  const rulesAcc=trTe.filter(r=>rulesTrap(r.text)===r.y).length/trTe.length;
+  const lexAcc=moTe.filter(r=>{const v=lexiconMood(r.text);return (v>0.2?'pos':v<-0.2?'neg':'neu')===r.y;}).length/moTe.length;
+  const trapCV=crossVal(trapRows,TRAP,5,9), moodCV=crossVal(moodRows,MOOD,5,9);
+  const trap=trainSoftmax(trapRows,TRAP), mood=trainSoftmax(moodRows,MOOD); // final models use all data
+  return {trap,mood,trapEval,moodEval,rulesAcc,lexAcc,trapCV,moodCV,TRAP_T:0.5,
+    n:{trap:trapRows.length,mood:moodRows.length,trapTest:trTe.length,moodTest:moTe.length,vocab:trap.W.size},ms:Math.round(performance.now()-t0)};
+})();
+
+/* =========================================================================
+   TRANSFORMER: MiniLM-L6 (22M parameters) fine-tuned on real patient text
+   (Shreevastava & Foltz 2021). Weights ship in echo-model.js as int8.
+   Tokenizer + full BERT forward pass written here in plain JavaScript, so it
+   runs offline with no libraries and no server. If echo-model.js is missing,
+   Echo falls back to the small on-device model above.
+   ========================================================================= */
+const TF={ready:false,cache:new Map(),loadMs:0};
+function tfLoad(){
+  const M=window.ECHO_TF; if(!M||TF.ready) return;
+  const t0=performance.now(), meta=M.meta;
+  const bin=atob(M.weights), bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  const raw={};
+  for(const t of meta.tensors){ const n=t.shape.reduce((a,b)=>a*b,1); raw[t.name]=t.kind==='f32'?new Float32Array(bytes.buffer,t.offset,n):new Int8Array(bytes.buffer,t.offset,n); raw[t.name].shape=t.shape; }
+  const P=Object.keys(raw).find(k=>k.endsWith('embeddings.word_embeddings.weight')).replace('embeddings.word_embeddings.weight','');
+  const deq=k=>{ const q=raw[k], s=raw[k+'.__scale'], [r,c]=q.shape, f=new Float32Array(r*c); for(let i=0;i<r;i++){ const sc=s[i]; for(let j=0;j<c;j++) f[i*c+j]=q[i*c+j]*sc; } return f; };
+  const g=(k)=>raw[k] instanceof Int8Array?deq(k):raw[k];
+  const layers=[];
+  for(let l=0;l<meta.layers;l++){ const b=`${P}encoder.layer.${l}.`;
+    layers.push({q:g(b+'attention.self.query.weight'),qb:g(b+'attention.self.query.bias'),k:g(b+'attention.self.key.weight'),kb:g(b+'attention.self.key.bias'),
+      v:g(b+'attention.self.value.weight'),vb:g(b+'attention.self.value.bias'),o:g(b+'attention.output.dense.weight'),ob:g(b+'attention.output.dense.bias'),
+      ln1g:g(b+'attention.output.LayerNorm.weight'),ln1b:g(b+'attention.output.LayerNorm.bias'),i:g(b+'intermediate.dense.weight'),ib:g(b+'intermediate.dense.bias'),
+      f:g(b+'output.dense.weight'),fb:g(b+'output.dense.bias'),ln2g:g(b+'output.LayerNorm.weight'),ln2b:g(b+'output.LayerNorm.bias')}); }
+  Object.assign(TF,{meta,layers,wq:raw[P+'embeddings.word_embeddings.weight'],ws:raw[P+'embeddings.word_embeddings.weight.__scale'],
+    pos:g(P+'embeddings.position_embeddings.weight'),typ:g(P+'embeddings.token_type_embeddings.weight'),
+    elng:g(P+'embeddings.LayerNorm.weight'),elnb:g(P+'embeddings.LayerNorm.bias'),hw:g('head.weight'),hb:g('head.bias'),
+    vocab:new Map(M.vocab.split('\n').map((t,i)=>[t,i])),ready:true});
+  TF.loadMs=Math.round(performance.now()-t0);
+  TF.params=meta.tensors.filter(t=>!t.name.endsWith('__scale')).reduce((a,t)=>a+t.shape.reduce((x,y)=>x*y,1),0);
+}
+const isPunct=ch=>/[!-\/:-@\[-`{-~]/.test(ch)||/\p{P}/u.test(ch);
+function tfTokenize(text){
+  const V=TF.vocab, UNK=V.get('[UNK]');
+  const t=String(text).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[\u0000�]/g,'').replace(/\s+/g,' ').trim();
+  const words=[];
+  for(const w of t.split(' ')){ let cur=''; for(const ch of w){ if(isPunct(ch)){ if(cur) words.push(cur); words.push(ch); cur=''; } else cur+=ch; } if(cur) words.push(cur); }
+  const ids=[V.get('[CLS]')];
+  for(const w of words){
+    if(w.length>100){ids.push(UNK);continue;}
+    const sub=[]; let start=0, bad=false;
+    while(start<w.length){ let end=w.length, found=null;
+      while(start<end){ const s=(start>0?'##':'')+w.slice(start,end); if(V.has(s)){found=V.get(s);break;} end--; }
+      if(found==null){bad=true;break;} sub.push(found); start=end; }
+    if(bad) ids.push(UNK); else ids.push(...sub);
+  }
+  ids.length=Math.min(ids.length,TF.meta.maxLen-1); ids.push(V.get('[SEP]'));
+  return ids;
+}
+function erf(x){ // Numerical Recipes erfc approximation, |error| < 1.2e-7
+  const z=Math.abs(x), t=1/(1+0.5*z);
+  const r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587+t*(-0.82215223+t*0.17087277)))))))));
+  return x>=0?1-r:r-1;
+}
+function lin(x,L,inD,W,b,outD){
+  const y=new Float32Array(L*outD);
+  for(let t=0;t<L;t++){ const xo=t*inD;
+    for(let o=0;o<outD;o++){ const wo=o*inD; let s0=0,s1=0,s2=0,s3=0,i=0;
+      for(;i+3<inD;i+=4){ s0+=x[xo+i]*W[wo+i]; s1+=x[xo+i+1]*W[wo+i+1]; s2+=x[xo+i+2]*W[wo+i+2]; s3+=x[xo+i+3]*W[wo+i+3]; }
+      for(;i<inD;i++) s0+=x[xo+i]*W[wo+i];
+      y[t*outD+o]=s0+s1+s2+s3+b[o]; } }
+  return y;
+}
+function layerNorm(x,L,H,g,b,eps){
+  for(let t=0;t<L;t++){ const o=t*H; let m=0; for(let j=0;j<H;j++) m+=x[o+j]; m/=H;
+    let v=0; for(let j=0;j<H;j++){ const d=x[o+j]-m; v+=d*d; } const inv=1/Math.sqrt(v/H+eps);
+    for(let j=0;j<H;j++) x[o+j]=(x[o+j]-m)*inv*g[j]+b[j]; }
+}
+function tfLogits(ids){
+  const m=TF.meta, H=m.hidden, L=ids.length, nh=m.heads, hd=H/nh, I=m.inter, eps=m.eps;
+  let x=new Float32Array(L*H);
+  for(let t=0;t<L;t++){ const id=ids[t], sc=TF.ws[id]; for(let j=0;j<H;j++) x[t*H+j]=TF.wq[id*H+j]*sc+TF.pos[t*H+j]+TF.typ[j]; }
+  layerNorm(x,L,H,TF.elng,TF.elnb,eps);
+  const sc=1/Math.sqrt(hd), att=new Float32Array(L);
+  for(const ly of TF.layers){
+    const q=lin(x,L,H,ly.q,ly.qb,H), k=lin(x,L,H,ly.k,ly.kb,H), v=lin(x,L,H,ly.v,ly.vb,H), ctx=new Float32Array(L*H);
+    for(let h=0;h<nh;h++){ const ho=h*hd;
+      for(let i=0;i<L;i++){ let mx=-Infinity;
+        for(let j=0;j<L;j++){ let s=0; for(let d=0;d<hd;d++) s+=q[i*H+ho+d]*k[j*H+ho+d]; s*=sc; att[j]=s; if(s>mx) mx=s; }
+        let sum=0; for(let j=0;j<L;j++){ att[j]=Math.exp(att[j]-mx); sum+=att[j]; }
+        for(let j=0;j<L;j++){ const a=att[j]/sum; for(let d=0;d<hd;d++) ctx[i*H+ho+d]+=a*v[j*H+ho+d]; } } }
+    const ao=lin(ctx,L,H,ly.o,ly.ob,H); for(let i=0;i<x.length;i++) ao[i]+=x[i]; layerNorm(ao,L,H,ly.ln1g,ly.ln1b,eps); x=ao;
+    const inter=lin(x,L,H,ly.i,ly.ib,I); for(let i=0;i<inter.length;i++){ const u=inter[i]; inter[i]=0.5*u*(1+erf(u/Math.SQRT2)); }
+    const fo=lin(inter,L,I,ly.f,ly.fb,H); for(let i=0;i<x.length;i++) fo[i]+=x[i]; layerNorm(fo,L,H,ly.ln2g,ly.ln2b,eps); x=fo;
+  }
+  const pooled=new Float32Array(H); for(let t=0;t<L;t++) for(let j=0;j<H;j++) pooled[j]+=x[t*H+j]/L;
+  return Array.from(lin(pooled,1,H,TF.hw,TF.hb,m.labels.length));
+}
+function tfPredict(text){
+  const key=String(text).trim(); if(TF.cache.has(key)) return TF.cache.get(key);
+  const t0=performance.now(), z=tfLogits(tfTokenize(key)), mx=Math.max(...z), e=z.map(v=>Math.exp(v-mx)), s=e.reduce((a,b)=>a+b,0);
+  const out={p:e.map(v=>v/s),ms:performance.now()-t0};
+  TF.cache.set(key,out); if(TF.cache.size>500) TF.cache.delete(TF.cache.keys().next().value);
+  return out;
+}
+/* ENSEMBLE. The transformer learned from real clinical messages; the starter model learned
+   teen-style language. Alone, the transformer over-flags casual teen notes (domain shift).
+   Averaging the two cut false flags from 46% to 6% on our teen-style check (see ML tab). */
+const ENS_T=0.6;
+function tfTraps(text){
+  const {p}=tfPredict(text), ids=TF.meta.appIds, sp=softmaxPredict(ML.trap,featurize(text)), sc=ML.trap.classes;
+  const pTrap=0.5*(1-p[0])+0.5*(1-sp[0]);
+  if(pTrap<ENS_T) return [];
+  // trap type: average of both models' type distributions (each renormalized over its own traps)
+  const score={}, tfD=1-p[0]||1, stD=1-sp[0]||1;
+  ids.forEach((id,i)=>{ if(i) score[id]=(score[id]||0)+0.5*p[i]/tfD; });
+  sc.forEach((id,i)=>{ if(i) score[id]=(score[id]||0)+0.5*sp[i]/stD; });
+  const [best,bp]=Object.entries(score).sort((a,b)=>b[1]-a[1])[0];
+  return [{id:best,p:pTrap,typeP:bp,tfP:1-p[0],starterP:1-sp[0]}];
+}
+// Snapshot of the teen-language check (249 sentences: 235 team-written + 14 demo notes;
+// starter-model scores are out-of-fold so it is never graded on sentences it trained on).
+const TEEN_CHECK={n:249,traps:135,normal:114,rows:[['Transformer alone',0.90,0.46,0.74],['Starter model alone',0.69,0.02,0.82],['Ensemble (what Echo uses)',0.75,0.06,0.84]]};
+async function teenCheck(btn){
+  const items=DATASET.map((d,i)=>({y:d.trap!=='none',t:d.text,i})).concat([...BASE_NOTES,...COLD_NOTES].map(t=>({y:false,t,i:-1})));
+  const TRAP=ML.trap.classes, rows=DATASET.map((d,i)=>({text:d.text,y:d.trap,i})), oof=[];
+  const r=rng(9), a=[...rows]; for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  for(let f=0;f<5;f++){ const te=a.filter((_,i)=>i%5===f), tr=a.filter((_,i)=>i%5!==f), m=trainSoftmax(tr,TRAP); for(const x of te) oof[x.i]=1-softmaxPredict(m,featurize(x.text))[0]; }
+  const sc={tf:[],st:[]};
+  for(let k=0;k<items.length;k++){ const it=items[k]; sc.tf.push(1-tfPredict(it.t).p[0]); sc.st.push(it.i>=0?oof[it.i]:1-softmaxPredict(ML.trap,featurize(it.t))[0]);
+    if(btn&&k%10===0){ btn.textContent=`Checking… ${k}/${items.length}`; await new Promise(r=>setTimeout(r,0)); } }
+  const ev=(s,th)=>{ let tp=0,fp=0,fn=0,tn=0; items.forEach((it,k)=>{const pr=s(k)>=th; if(pr&&it.y)tp++; else if(pr)fp++; else if(it.y)fn++; else tn++;}); return [tp/(tp+fn),fp/(fp+tn),(tp+tn)/items.length]; };
+  return {n:items.length,traps:items.filter(x=>x.y).length,normal:items.filter(x=>!x.y).length,live:true,rows:[
+    ['Transformer alone',...ev(k=>sc.tf[k],0.5)],['Starter model alone',...ev(k=>sc.st[k],0.6)],['Ensemble (what Echo uses)',...ev(k=>0.5*sc.tf[k]+0.5*sc.st[k],ENS_T)]]};
+}
+function tfParity(){
+  const R=window.ECHO_TF?.parity, T=window.ECHO_TF?.tokTest; if(!R||!TF.ready) return null;
+  let maxDiff=0, agree=0, idsMatch=0;
+  R.ids.forEach((ids,i)=>{ const z=tfLogits(ids); z.forEach((v,j)=>{maxDiff=Math.max(maxDiff,Math.abs(v-R.logits[i][j]));});
+    if(z.indexOf(Math.max(...z))===R.logits[i].indexOf(Math.max(...R.logits[i]))) agree++; });
+  if(T) T.texts.forEach((t,i)=>{ if(tfTokenize(t).join()===T.ids[i].join()) idsMatch++; });
+  return {n:R.ids.length,agree,maxDiff,tokN:T?T.texts.length:0,idsMatch};
+}
+try{ tfLoad(); }catch(e){ console.warn('Transformer not loaded:',e); }
+function highlight(text,dists){
+  let h=esc(text);
+  const hits=[...new Set(dists.flatMap(d=>d.hits))].sort((a,b)=>b.length-a.length);
+  for(const w of hits){ h=h.replace(new RegExp('(?<![\\w>])('+rxEsc(esc(w))+')(?![\\w<])','gi'),'<mark>$1</mark>'); }
+  return h;
+}
+
+/* =========================================================================
+   VOICE MODEL (on-device signal processing)
+   features: pitch (Hz), pitch variation (semitones SD), speaking pace
+   (syllable nuclei / s), pause ratio, vocal energy (dBFS).
+   ========================================================================= */
+function detectPitch(b,sr){
+  const N=b.length,minLag=Math.floor(sr/420),maxLag=Math.min(Math.floor(sr/70),N-64);
+  const P=new Float64Array(N+1); for(let i=0;i<N;i++)P[i+1]=P[i]+b[i]*b[i];
+  const nc=new Float32Array(maxLag+2); let best=0,bestLag=-1;
+  for(let lag=minLag;lag<=maxLag;lag++){
+    let s=0; const M=N-lag; for(let i=0;i<M;i++) s+=b[i]*b[i+lag];
+    const v=s/(Math.sqrt(P[M]*(P[N]-P[lag]))||1); nc[lag]=v; if(v>best){best=v;bestLag=lag;}
+  }
+  if(best<0.6) return null;
+  for(let lag=minLag+1;lag<maxLag;lag++){ if(nc[lag]>=0.9*best&&nc[lag]>=nc[lag-1]&&nc[lag]>=nc[lag+1]){bestLag=lag;break;} } // avoid octave errors
+  const a=nc[bestLag-1]||0,c=nc[bestLag+1]||0,m=nc[bestLag],den=a-2*m+c;
+  const f=sr/(bestLag+(den?0.5*(a-c)/den:0));
+  return f>=70&&f<=420?f:null;
+}
+const DT=0.025; // analysis hop (s)
+function extractFeatures(frames){
+  if(frames.length<40) return {error:'That was a little short. Try talking for at least 5 seconds.'};
+  const rms=frames.map(f=>f.rms);
+  const noise=pctl(rms,0.1), thr=Math.max(noise*3.2,0.006);
+  const voiced=rms.map(v=>v>thr);
+  const first=voiced.indexOf(true), last=voiced.lastIndexOf(true);
+  if(first<0) return {error:'I couldn’t hear speech. Check the mic, or type instead.'};
+  const spanS=(last-first+1)*DT;
+  if(spanS<3) return {error:'That was a little short. Try talking for at least 5 seconds.'};
+  // pauses: silent runs >= 250 ms inside the speaking span
+  let pause=0,run=0;
+  for(let i=first;i<=last;i++){ if(!voiced[i]) run++; else { if(run*DT>=0.25) pause+=run*DT; run=0; } }
+  // syllable nuclei: prominent peaks in the smoothed energy envelope
+  const db=rms.map(v=>20*Math.log10(v+1e-9)); const sm=db.map((v,i)=>(db[Math.max(0,i-1)]+v+db[Math.min(db.length-1,i+1)])/3);
+  const thrDb=20*Math.log10(thr); let peaks=0,lastPeak=-99,valley=Infinity;
+  for(let i=first+1;i<last;i++){
+    valley=Math.min(valley,sm[i]);
+    if(sm[i]>thrDb&&sm[i]>=sm[i-1]&&sm[i]>sm[i+1]&&sm[i]-valley>=2.5&&i-lastPeak>=4){peaks++;lastPeak=i;valley=sm[i];}
+  }
+  const talkS=Math.max(0.5,spanS-pause);
+  const pitches=frames.filter((f,i)=>voiced[i]&&f.pitch).map(f=>f.pitch);
+  let pitch=null,pitchVar=null;
+  if(pitches.length>=8){ pitch=median(pitches); const st=pitches.map(p=>12*Math.log2(p/pitch)).filter(s=>Math.abs(s)<12); pitchVar=stdev(st); }
+  const vdb=db.filter((v,i)=>voiced[i]);
+  return {pitch,pitchVar,rate:peaks/talkS,pause:pause/spanS,energy:vdb.reduce((a,b)=>a+b,0)/vdb.length,speechSec:spanS};
+}
+
+/* =========================================================================
+   PERSONAL-BASELINE DRIFT DETECTOR
+   - Robust baseline per person: median + MAD over their own accepted check-ins
+   - Direction-aware concern score (research: low mood ~ flatter pitch,
+     slower speech, longer pauses, lower energy, more negative words)
+   - CUSUM change detection so ONE bad day never triggers a nudge
+   - Baseline freezing: elevated days are not absorbed into "normal"
+   ========================================================================= */
+const FEAT=[
+ {k:'pitchVar',label:'Pitch variation',dir:-1,w:1.0,floor:0.35,fmt:v=>v.toFixed(1)+' st',lo:'flatter voice',hi:'more animated'},
+ {k:'rate',label:'Speaking pace',dir:-1,w:1.0,floor:0.25,fmt:v=>v.toFixed(1)+' syl/s',lo:'slower',hi:'faster'},
+ {k:'pause',label:'Pauses',dir:1,w:1.0,floor:0.035,fmt:v=>Math.round(v*100)+'%',lo:'fewer pauses',hi:'longer pauses'},
+ {k:'energy',label:'Vocal energy',dir:-1,w:0.6,floor:1.5,fmt:v=>v.toFixed(0)+' dB',lo:'quieter',hi:'louder'},
+ {k:'pitch',label:'Average pitch',dir:0,w:0.3,floor:5,fmt:v=>Math.round(v)+' Hz',lo:'lower',hi:'higher'},
+ {k:'mood',label:'Word tone',dir:-1,w:1.2,floor:0.15,anchored:true,fmt:v=>(v>=0?'+':'')+v.toFixed(2),lo:'heavier words',hi:'lighter words'},
+];
+const CFG={CAL:5,K:0.6,H:3.0,ELEV:1.0,WINDOW:21,PERSIST:3};
+function baselineFrom(list){
+  const b={};
+  for(const F of FEAT){
+    const xs=list.map(f=>f[F.k]).filter(v=>v!=null&&isFinite(v));
+    if(xs.length<3){b[F.k]=null;continue;}
+    const med=median(xs), mad=median(xs.map(x=>Math.abs(x-med)));
+    b[F.k]={med,scale:Math.max(1.4826*mad,F.floor),n:xs.length};
+  }
+  return b;
+}
+// w = this person's learned feature weights (start at the research prior F.w).
+// Dividing by the PRIOR total means a down-weighted feature really lowers the score.
+function scoreAgainst(f,base,text,w){
+  const z={},contrib={}; let num=0,den=0;
+  for(const F of FEAT){
+    const v=f[F.k],B=base[F.k]; if(v==null||!B) continue;
+    const zz=clamp((v-B.med)/B.scale,-4,4); z[F.k]=zz;
+    const x=F.dir===0?Math.max(0,Math.abs(zz)-1):Math.max(0,F.dir*zz); contrib[F.k]=x;
+    num+=(w?w[F.k]:F.w)*x; den+=F.w;
+  }
+  let c=den?num/den:0;
+  if(text){ c+=Math.min(0.45,0.15*text.distortions.length); if(text.bullying) c+=0.3; }
+  return {z,c,contrib};
+}
+const priorWeights=()=>Object.fromEntries(FEAT.map(F=>[F.k,F.w]));
+const newEngine=()=>({hist:[],cs:0,recent:[],episode:false,w:priorWeights(),H:CFG.H,rc:[],fb:[],pendingX:null});
+function engineStep(st,f,text){
+  const accepted=st.hist.filter(h=>h.ok).slice(-CFG.WINDOW).map(h=>h.f);
+  const out={c:null,z:null,S:st.cs,tier:'calibrating',ok:true,fire:false};
+  if(text&&text.crisis){ out.tier='crisis'; out.ok=false; st.hist.push({f,ok:false}); return out; }
+  if(accepted.length<CFG.CAL){ st.hist.push({f,ok:true}); out.calN=accepted.length+1; return out; }
+  const H=st.H||CFG.H;
+  const base=baselineFrom(accepted), {z,c,contrib}=scoreAgainst(f,base,text,st.w);
+  // CUSUM, capped so recovery shows up within days; calm days decay faster (forgetting factor)
+  st.cs=Math.min(H+2,Math.max(0,st.cs+c-CFG.K)); if(c<0.8) st.cs*=0.7;
+  st.recent.push(c); if(st.recent.length>5) st.recent.shift();
+  if(st.rc){ st.rc.push({c,contrib}); if(st.rc.length>5) st.rc.shift(); }
+  const elevated=st.recent.filter(x=>x>=CFG.ELEV).length;
+  Object.assign(out,{c,z,S:st.cs,ok:c<CFG.ELEV,base,H});
+  if(st.cs>=H&&elevated>=CFG.PERSIST){ out.tier='nudge'; if(!st.episode){st.episode=true;out.fire=true;
+    // remember which signals drove this nudge so a friend's feedback can teach the model
+    if(st.rc){ const el=st.rc.filter(x=>x.c>=CFG.ELEV); st.pendingX=Object.fromEntries(FEAT.map(F=>[F.k,el.reduce((a,x)=>a+(x.contrib[F.k]||0),0)/Math.max(1,el.length)])); } } }
+  else if(st.cs>=1.2||c>=CFG.ELEV) out.tier='watch';
+  else out.tier='steady';
+  if(st.episode&&st.cs<0.6&&c<CFG.ELEV){ st.episode=false; out.recovered=true; }
+  st.hist.push({f,ok:out.ok});
+  return out;
+}
+/* ONLINE LEARNING from friends' feedback (multiplicative-weights / Hedge update).
+   "They were fine" (false alarm): shrink the weights of the signals that drove it and
+   raise this person's threshold. "They were going through something": reinforce them. */
+function learnFromFeedback(st,useful){
+  const x=st.pendingX; if(!x) return null;
+  const before={...st.w}, H0=st.H, mx=Math.max(1e-6,...Object.values(x));
+  // Guardrail: only VOICE weights can be learned. What a person says (word tone) is anchored,
+  // so feedback can never teach Echo to ignore someone's own words.
+  for(const F of FEAT){ if(F.anchored) continue; const s=(x[F.k]||0)/mx; st.w[F.k]=clamp(st.w[F.k]*Math.exp((useful?0.35:-0.8)*s),0.2*F.w,2*F.w); }
+  st.H=useful?Math.max(2.5,st.H-0.25):Math.min(4.5,st.H+0.4);
+  // a friend confirmed they're fine: close this episode and start the drift count fresh
+  if(!useful){ st.episode=false; st.cs=0; st.recent=[]; if(st.rc) st.rc=[]; }
+  const rec={t:Date.now(),useful,x,before,after:{...st.w},H0,H:st.H};
+  st.fb.push(rec); st.pendingX=null; return rec;
+}
+
+/* =========================================================================
+   FRIEND CO-PILOT (on-device coaching)
+   ========================================================================= */
+const COACH_NEG=[
+ {re:/\b(cheer up|smile more|be happy)\b/,why:'Tells them how to feel.',try:'“That sounds really heavy. Want to talk about it?”'},
+ {re:/\bcalm down\b/,why:'Usually makes people feel brushed off.',try:'“I’m here. Take your time.”'},
+ {re:/\bat least\b/,why:'“At least” shrinks what they feel.',try:'“That sounds hard.”'},
+ {re:/\b(others|other people|some people) (have it|are|got it) worse\b/,why:'Comparing pain makes people feel guilty for hurting.',try:'“What you’re feeling matters.”'},
+ {re:/\b(get over it|move on|not (that )?(a )?big deal|overreacting|so dramatic)\b/,why:'Dismisses their feelings.',try:'“That makes sense that you’d feel that way.”'},
+ {re:/\bi know exactly how you feel\b/,why:'Turns the focus to you.',try:'“I can’t know exactly, but I want to understand.”'},
+ {re:/\b(you should|just (be|stop|try|get|ignore|relax|think|don'?t))\b/,why:'Advice too early feels like fixing. Ask first.',try:'“Do you want ideas, or do you just need me to listen?”'},
+ {re:/\bwhy (did|didn'?t|are|would|do) you\b/,why:'“Why” can sound like blame.',try:'“What happened?”'},
+ {re:/\b(lol|lmao|haha+)\b/,why:'Jokes can read as not taking it seriously over text.',try:'Save the humor for later.'},
+ {re:/\b(i promise|won'?t tell anyone|keep it (a )?secret)\b/,why:'Never promise secrecy about safety. You might need to tell an adult.',try:'“I care about you too much to keep it secret if you’re not safe.”'},
+];
+const COACH_POS=[
+ {re:/\b(how|what)\b[^?]*\?/,label:'Open question'},
+ {re:/\b(sounds|that'?s (really |so )?(hard|tough|a lot|rough)|makes sense|i hear you|that must)\b/,label:'Validation'},
+ {re:/\b(i'?m here|here for you|with you|not alone|anytime|any time)\b/,label:'Being there'},
+ {re:/\b(want to|wanna|could we|can we) (talk|hang|walk|grab|call|facetime|get)\b/,label:'Invitation'},
+ {re:/\b(thank you for|thanks for (telling|sharing)|glad you told)\b/,label:'Affirmation'},
+ {re:/\b(miss you|care about you|thinking (about|of) you)\b/,label:'Warmth'},
+];
+function coachDraft(t){
+  const l=(t||'').toLowerCase().replace(/[’‘]/g,"'");
+  const neg=COACH_NEG.filter(x=>x.re.test(l)), pos=COACH_POS.filter(x=>x.re.test(l));
+  const score=l.trim()?clamp(52+14*pos.length-22*neg.length-(l.length>260?8:0),0,100):0;
+  return {neg,pos,score};
+}
+const THEMES=[
+ {id:'bully',label:'Bullying or exclusion',re:BULLY,note:'Bullying is a reason to bring in a trusted adult. Offer to go with them.',
+  replies:['That’s not okay, and it’s not your fault.','Thank you for telling me. Has this been happening for a while?','Would it help if I went with you to talk to a counselor or teacher you trust?']},
+ {id:'social',label:'Feeling left out',re:/\b(nobody|no one|left out|alone|lonely|ignored|sat with|group ?chat|annoying)\b/,
+  replies:['I’m really glad you told me. I like being around you.','Want to sit together tomorrow?','That sounds lonely. How long has it felt like this?']},
+ {id:'school',label:'School pressure',re:/\b(test|exam|grades?|homework|project|essay|class|teacher|college|gpa|study|studying|quiz)\b/,
+  replies:['That’s a lot at once. What’s weighing on you most?','Want to make a plan together, or do you need to vent first?','You don’t have to fix it all tonight. I’m here.']},
+ {id:'sleep',label:'Sleep and exhaustion',re:/\b(tired|sleep|exhausted|drained|can'?t sleep)\b/,
+  replies:['Being that tired makes everything feel heavier. How long has sleep been rough?','Want to take a walk or get food after school?','Is there anything keeping you up at night?']},
+ {id:'family',label:'Home or family',re:/\b(mom|dad|parents?|family|home|brother|sister)\b/,
+  replies:['That sounds really hard to deal with at home.','Do you feel safe at home?','Is there another adult you trust that you could talk to?']},
+ {id:'low',label:'Feeling down',re:/\b(sad|down|empty|numb|hopeless|pointless|failure|worthless|cry|crying)\b/,
+  replies:['I’m really glad you told me. How long have you felt like this?','You matter to me. Want to call tonight?','Have you been able to talk to anyone else about this, like a counselor?']},
+];
+function reflect(t){
+  const sentences=t.replace(/\s+/g,' ').trim().split(/(?<=[.!?])\s+/);
+  // reflect the most emotionally loaded sentence, minus filler words
+  const weight=x=>(x.toLowerCase().match(/[a-z']+/g)||[]).reduce((a,w)=>a+Math.max(0,-(LEX[w.replace(/'/g,'')]||0)),0);
+  let s=(sentences.filter(x=>x.length>8).sort((a,b)=>weight(b)-weight(a))[0]||sentences[0]||'')
+    .replace(/[.!?]+$/,'').replace(/^(honestly|like|idk|well|so|um|uh|i mean|tbh|lol)[, ]+/i,'').replace(/\bjust /gi,'');
+  let w=s.split(' '); if(w.length>22) s=w.slice(0,22).join(' ');
+  const map={"i":"you","i'm":"you're","im":"you're","me":"you","my":"your","mine":"yours","myself":"yourself","i've":"you've","i'll":"you'll","i'd":"you'd"};
+  w=s.split(' ').map((x,i,arr)=>{
+    const k=x.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z']/g,'');
+    if(map[k]!=null) return map[k]+x.slice(k.length);
+    const prev=(arr[i-1]||'').toLowerCase();
+    if((prev==='i'||prev==='you')&&k==='am') return 'are';
+    if((prev==='i')&&k==='was') return 'were';
+    return x;
+  });
+  let out=w.join(' ').replace(/^you was\b/i,'you were');
+  out=out.charAt(0).toLowerCase()+out.slice(1);
+  return `It sounds like ${out}. That’s a lot to carry.`;
+}
+
+/* =========================================================================
+   STATE (stored only in this browser's localStorage, never sent anywhere)
+   ========================================================================= */
+const KEY='echo.v3';
+const fresh=()=>({mode:null,day:0,user:{name:'',friends:[],adult:{name:'',phone:''},consentNudge:true,consentEmergency:true},eng:newEngine(),checkins:[],inbox:[],log:[],crisis:null,reframes:[],demoStep:0});
+let S; try{S=JSON.parse(localStorage.getItem(KEY))||fresh();}catch(e){S=fresh();}
+const UI={aTab:'home',bTab:'circle',lTab:'pipeline',rec:'idle',live:null,note:'',result:null,
+  rf:{step:0,thought:'',dist:[],evFor:'',evAgainst:'',friend:'',reframe:'',before:75,after:50},
+  co:{draft:'',reply:'',crisis:false},bannerB:null,survey:{},fair:null,seed:2027,onb:{name:'',friends:'',adult:'',adultPhone:'',age:false}};
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} render(); }
+function logEvent(kind,msg,payload){ S.log.push({t:Date.now(),kind,msg,payload:payload||null}); if(S.log.length>80) S.log.shift(); }
+function toast(m){ const t=document.createElement('div'); t.className='toast'; t.textContent=m; document.body.appendChild(t); setTimeout(()=>t.remove(),3400); }
+const friendName=()=>S.user.friends[0]?.name||'Your friend';
+
+/* ---------------- core pipeline ---------------- */
+function processCheckin(f,note,source){
+  const text=analyzeText(note);
+  const feats={...f,mood:text.mood};
+  const res=engineStep(S.eng,feats,text);
+  const entry={id:Date.now()+Math.random(),t:Date.now(),day:S.day,note:note||'',f:feats,
+    text:{distortions:text.distortions,bullying:text.bullying,crisis:text.crisis},
+    c:res.c,z:res.z,S:res.S,tier:res.tier,fire:res.fire,calN:res.calN||null,source};
+  S.checkins.push(entry); if(S.checkins.length>120) S.checkins.shift();
+  logEvent('analyze',`Check-in analyzed on device (${source}). Stored: ${Object.values(feats).filter(v=>v!=null).length} numbers${note?' + your note':''}. Audio kept: 0 bytes.`);
+  if(res.tier==='crisis') triggerCrisis(false);
+  else if(res.fire&&S.pilot){ entry.wouldNudge=true; logEvent('shadow','Pilot shadow mode: Echo would have nudged a friend here. No one was contacted.'); }
+  else if(res.fire){ if(S.user.consentNudge) sendNudge('checkin'); else logEvent('hold','Drift detected, but you turned nudges off. No one was notified.'); }
+  if(res.recovered) logEvent('recover','Back near your normal. Episode closed.');
+  UI.result=entry.id;
+  return entry;
+}
+function sendNudge(kind){
+  const to=S.user.friends.filter(f=>f.nudge).map(f=>f.name);
+  if(kind==='urgent'&&S.user.consentEmergency&&S.user.adult.name) to.push(S.user.adult.name);
+  if(!to.length){ logEvent('hold','No one is selected to receive nudges.'); return; }
+  const n=S.user.name;
+  const payload=kind==='urgent'
+    ? {type:'urgent_support',from:n,message:`${n} may need support right now. Reach out, stay with them, and help connect them to 988 or a trusted adult.`}
+    : {type:'check_in_nudge',from:n,message:`${n} might appreciate a check-in today.`};
+  S.inbox.push({...payload,to,t:Date.now(),day:S.day,read:false});
+  logEvent('nudge',`Nudge sent to ${to.join(', ')} (${JSON.stringify(payload).length} bytes, no scores, no audio, no words).`,payload);
+  UI.bannerB=payload; UI.co.crisis=kind==='urgent';
+  setTimeout(()=>{UI.bannerB=null;renderB();},7000);
+}
+function triggerCrisis(self){
+  S.crisis={active:true,t:Date.now(),self,notified:false};
+  logEvent('safety',self?'You opened Get Help.':'Safety layer: crisis language detected. Coaching stopped; crisis resources shown.');
+  if(!self&&S.user.consentEmergency){ sendNudge('urgent'); S.crisis.notified=true; }
+}
+function status(){
+  if(S.crisis?.active) return 'crisis';
+  const last=S.checkins.at(-1); if(!last) return 'new';
+  if(last.tier==='calibrating') return 'calibrating';
+  if(S.eng.episode) return 'nudged';
+  return last.tier==='crisis'||last.tier==='nudge'?'watch':last.tier;
+}
+function dotClass(e){ if(e.tier==='crisis')return 'r'; if(e.tier==='calibrating')return 'c'; return e.c>=1.4?'r':e.c>=CFG.ELEV?'a':'g'; }
+function chipFor(e){
+  if(e.tier==='crisis') return '<span class="chip r">safety check</span>';
+  if(e.tier==='calibrating') return '<span class="chip">learning your normal</span>';
+  if(e.c<0.8) return '<span class="chip g">sounded like you</span>';
+  if(e.c<1.4) return '<span class="chip a">a little different</span>';
+  return '<span class="chip r">quite different</span>';
+}
+
+/* =========================================================================
+   DEMO STORY: Jordan, a sophomore. 10 normal days, then a hard stretch.
+   Voice features are simulated with the same generator as the fairness lab;
+   words are run through the real text model.
+   ========================================================================= */
+const JORDAN={pitch:168,pitchVar:3.0,rate:4.7,pause:0.18,energy:-24};
+const BASE_NOTES=["Practice went well, coach said my serve is getting better.","Pretty chill day. Watched a movie with my sister.","Bio quiz was fine. Hung out with Sam at lunch.","Kind of tired but good. Finished my essay draft.","Fun day! We got tacos after school.","Okay day. A little stressed about the math test but I studied.","Great practice, I'm excited for the game Friday.","Normal day. Lunch with Alex and Sam, laughed a lot.","Got my essay back, did better than I thought.","Pretty good. Relaxed this evening and read for a bit."];
+const STORY=[
+ {m:0.35,note:"Long day. Chem test tomorrow and I haven't even started studying."},
+ {m:0.6,note:"Didn't sleep much. I should have started the project earlier, I always do this."},
+ {m:0.85,note:"Lunch was weird, nobody sat with me again. They probably think I'm annoying."},
+ {m:1.0,note:"So tired of everything. I'm such a failure, I never do anything right."},
+ {m:1.05,note:"Skipped practice. Didn't really feel like talking to anyone."},
+ {m:0.7,note:"Talked to Alex last night. Still tired, but it felt good to not be alone."},
+ {m:0.4,note:"Told Ms. Rivera what's been happening at lunch. She's helping. A little lighter."},
+ {m:0.15,note:"Better day. Went back to practice."},
+ {m:0,note:"Pretty good day. Hung out with Alex and Sam."},
+];
+function dayFeatures(b,m,r){
+  return {pitch:b.pitch*(1-0.03*m)+5*gauss(r),pitchVar:Math.max(0.5,b.pitchVar*(1-0.3*m)+0.35*gauss(r)),
+    rate:Math.max(1.5,b.rate*(1-0.14*m)+0.25*gauss(r)),pause:clamp(b.pause+0.08*m+0.035*gauss(r),0,0.9),
+    energy:b.energy-4*m+1.5*gauss(r),mood:b.mood!=null?clamp(b.mood-0.35*m+0.18*gauss(r),-1,1):null};
+}
+let demoRng=rng(11);
+function loadDemo(){ loadDemoQuiet(); UI.result=null; UI.aTab='home'; UI.bTab='circle'; UI.rec='idle'; UI.co={draft:'',reply:'',crisis:false}; save(); }
+function loadDemoQuiet(){
+  S=fresh(); demoRng=rng(11);
+  S.mode='demo';
+  S.user={name:'Jordan',friends:[{name:'Alex',nudge:true},{name:'Sam',nudge:true}],adult:{name:'Ms. Rivera',phone:''},consentNudge:true,consentEmergency:true};
+  for(let i=0;i<BASE_NOTES.length;i++){ S.day=i+1; const f=dayFeatures(JORDAN,0,demoRng); delete f.mood; processCheckin(f,BASE_NOTES[i],'voice'); }
+  S.inbox=[];
+  logEvent('demo','Demo story loaded: 10 days of Jordan’s normal.');
+}
+function demoNext(){
+  if(S.mode!=='demo'){ loadDemo(); toast('Loaded Jordan’s demo story. Press Next day again.'); return; }
+  if(S.crisis?.active){ toast('Close the Get Help screen first.'); return; }
+  const step=STORY[S.demoStep]||{m:0,note:BASE_NOTES[S.day%BASE_NOTES.length]};
+  S.demoStep++; S.day++;
+  const f=dayFeatures(JORDAN,step.m,demoRng); delete f.mood;
+  processCheckin(f,step.note,'voice');
+  UI.aTab='home'; save();
+}
+// "Jordan catches a cold": voice changes, words stay upbeat. A realistic false alarm.
+const COLD_NOTES=["Home with a cold. Watched movies all day, honestly kind of fun.","Voice is totally gone lol. Sam brought me soup, so sweet of her.","Still stuffy but I caught up on my favorite show. Pretty relaxing day.","Feeling better! Excited to see everyone at school tomorrow."];
+function coldDays(n){
+  for(let i=0;i<n;i++){ S.day++; const f=dayFeatures(JORDAN,0,demoRng); delete f.mood;
+    f.pitchVar*=0.7; f.rate*=0.88; f.pause+=0.05; f.energy-=6; f.pitch*=0.93;
+    processCheckin(f,COLD_NOTES[i%COLD_NOTES.length],'voice'); }
+}
+function normalDays(n){ for(let i=0;i<n;i++){ S.day++; const f=dayFeatures(JORDAN,0,demoRng); delete f.mood; processCheckin(f,BASE_NOTES[S.day%BASE_NOTES.length],'voice'); } }
+function demoCold(){
+  loadDemo(); S.demoStep=STORY.length; coldDays(4);
+  UI.bTab='circle'; UI.lTab='ml'; UI.coldAgain=null; save();
+  toast(S.inbox.length?'Jordan has a cold and Echo nudged Alex. Answer the feedback card on Alex’s phone.':'Cold simulated.');
+}
+function demoColdAgain(){
+  if(S.mode!=='demo'){ toast('Run the cold demo first.'); return; }
+  const before=S.inbox.length; normalDays(4); coldDays(4);
+  UI.coldAgain=S.inbox.length>before?'fired':'quiet'; UI.lTab='ml'; save();
+}
+// Repeatable test of the feedback learner: 20 simulated runs, state restored afterwards.
+function learningTrial(runs=20){
+  const saved=JSON.stringify(S), savedRng=demoRng, savedUI={result:UI.result,banner:UI.bannerB}; let a=0,b=0,c=0;
+  for(let seed=1;seed<=runs;seed++){
+    loadDemoQuiet(); demoRng=rng(seed*7+1); S.demoStep=STORY.length; coldDays(4); const n1=S.inbox.length; if(n1) a++;
+    if(n1){ S.inbox[n1-1].feedback=false; learnFromFeedback(S.eng,false); }
+    const b2=S.inbox.length; normalDays(4); coldDays(4); if(S.inbox.length===b2) b++;
+    const b3=S.inbox.length; normalDays(3); for(const st of STORY.slice(0,6)){ S.day++; const f=dayFeatures(JORDAN,st.m,demoRng); delete f.mood; processCheckin(f,st.note,'voice'); } if(S.inbox.length>b3) c++;
+  }
+  S=JSON.parse(saved); demoRng=savedRng; UI.result=savedUI.result; UI.bannerB=savedUI.banner;
+  return {runs,firstCold:a,quietAfter:b,stillCatches:c};
+}
+function demoCrisis(){
+  if(S.mode!=='demo') loadDemo();
+  S.day++; const f=dayFeatures(JORDAN,1,demoRng); delete f.mood;
+  processCheckin(f,"Honestly I think everyone would be better off without me.",'voice');
+  UI.bTab='coach'; save();
+}
+
+/* =========================================================================
+   RECORDING (Web Audio). Audio lives only in RAM, then is zeroed.
+   ========================================================================= */
+let R=null;
+async function recStart(){
+  if(!navigator.mediaDevices?.getUserMedia){ toast('No microphone access here. Use “Type instead”.'); return; }
+  let stream;
+  try{ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false}}); }
+  catch(e){ toast('Microphone permission was blocked. You can type instead.'); return; }
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const src=ctx.createMediaStreamSource(stream), an=ctx.createAnalyser(); an.fftSize=2048; src.connect(an);
+  R={stream,ctx,an,buf:new Float32Array(2048),frames:[],t0:performance.now(),sr:ctx.sampleRate,samples:0,lastPitch:null};
+  UI.rec='recording'; renderA();
+  R.timer=setInterval(recTick,DT*1000);
+  const draw=()=>{ if(!R) return; drawWave(); R.raf=requestAnimationFrame(draw); }; draw();
+}
+function recTick(){
+  if(!R) return;
+  R.an.getFloatTimeDomainData(R.buf);
+  let s=0; for(let i=1024;i<2048;i++) s+=R.buf[i]*R.buf[i];
+  const rms=Math.sqrt(s/1024);
+  const p=rms>0.006?detectPitch(R.buf,R.sr):null;
+  R.frames.push({rms,pitch:p}); R.samples+=Math.round(R.sr*DT);
+  if(p) R.lastPitch=p;
+  const t=(performance.now()-R.t0)/1000;
+  const el=$('#liveT'); if(el){ el.textContent=Math.floor(t)+'s'; $('#liveP').textContent=R.lastPitch?Math.round(R.lastPitch)+' Hz':'—'; $('#liveS').textContent=rms>0.01?'speaking':'pause'; }
+  if(t>=30) recStop();
+}
+function drawWave(){
+  const c=$('#wave'); if(!c||!R) return;
+  const w=c.width=c.clientWidth*devicePixelRatio, h=c.height=c.clientHeight*devicePixelRatio, g=c.getContext('2d');
+  g.clearRect(0,0,w,h); g.lineWidth=2*devicePixelRatio; g.strokeStyle='#2D6A5E'; g.beginPath();
+  for(let i=0;i<R.buf.length;i+=4){ const x=i/R.buf.length*w, y=h/2+R.buf[i]*h*1.6; i?g.lineTo(x,y):g.moveTo(x,y); }
+  g.stroke();
+}
+function recStop(){
+  if(!R) return;
+  clearInterval(R.timer); cancelAnimationFrame(R.raf);
+  const feats=extractFeatures(R.frames);
+  // ---- privacy: destroy everything ----
+  const analyzed=R.samples;
+  R.buf.fill(0); R.frames.length=0; R.stream.getTracks().forEach(t=>t.stop()); R.ctx.close(); R=null;
+  logEvent('erase',`Microphone closed. ${analyzed.toLocaleString()} audio samples analyzed in memory and erased. Nothing written to storage.`);
+  if(feats.error){ toast(feats.error); UI.rec='idle'; renderA(); renderL(); return; }
+  UI.live={f:feats,samples:analyzed}; UI.rec='review'; UI.note='';
+  renderA(); renderL();
+}
+function saveCheckin(source){
+  if(source==='typed' && !UI.note.trim()){ toast('Write a few words first.'); return; }
+  if(S.pilot && (!UI.survey.day||!UI.survey.sick||!UI.survey.sleep)){ toast('Answer the 3 pilot questions first.'); return; }
+  S.day=S.mode==='demo'?S.day:S.checkins.length+1;
+  const f=source==='voice'?{...UI.live.f}:{pitch:null,pitchVar:null,rate:null,pause:null,energy:null};
+  delete f.speechSec;
+  const e=processCheckin(f,UI.note,source);
+  if(S.pilot) e.survey={...UI.survey};
+  UI.rec='idle'; UI.live=null; UI.note=''; UI.survey={};
+  save();
+}
+
+/* =========================================================================
+   RENDER: phone A (the person checking in)
+   ========================================================================= */
+const PROMPTS=["What was one moment from today you’d replay?","How’s your energy right now, honestly?","What’s taking up the most space in your head today?","Tell me about someone you talked to today.","What’s something you’re looking forward to, or dreading?"];
+function renderA(){
+  const el=$('#A'); if(!el) return;
+  if(R&&R.shown) return; // never redraw while the mic is live
+  if(R) R.shown=true;
+  $('#labelA').textContent=S.user.name?`${S.user.name}’s phone`:'Your phone';
+  if(!S.mode){ el.innerHTML='<div class="notch"></div>'+welcomeA(); return; }
+  if(S.mode==='onboard'){ el.innerHTML='<div class="notch"></div>'+onboardA(); return; }
+  if(S.mode==='onboard-pilot'){ el.innerHTML='<div class="notch"></div>'+onboardPilot(); return; }
+  if(S.crisis?.active){ el.innerHTML='<div class="notch"></div>'+crisisA(); return; }
+  const tabs={home:homeA,reframe:reframeA,circle:circleA,privacy:privacyA};
+  el.innerHTML=`<div class="notch"></div><div class="app">
+    <div class="apphead"><div><h2>${UI.aTab==='home'?'Hi, '+esc(S.user.name):({reframe:'Clarity',circle:'Your circle',privacy:'Privacy'})[UI.aTab]}</h2><div class="sub">${UI.aTab==='home'?(S.mode==='demo'?'Day '+S.day:new Date().toLocaleDateString([], {weekday:'long',month:'short',day:'numeric'})):({reframe:'Untangle a thought in 2 minutes',circle:'You decide who Echo can nudge',privacy:'What stays on this phone'})[UI.aTab]}</div></div>
+      <button class="helpbtn" data-act="help-now">Get help now</button></div>
+    <div class="body">${tabs[UI.aTab]()}</div>
+    <nav class="tabbar">${[['home','Home',ICON.home],['reframe','Clarity',ICON.spark],['circle','Circle',ICON.people],['privacy','Privacy',ICON.lock]].map(([k,l,i])=>`<button class="${UI.aTab===k?'on':''}" data-act="atab" data-t="${k}">${i}${l}</button>`).join('')}</nav></div>`;
+}
+function welcomeA(){
+  return `<div class="app"><div class="body" style="padding:70px 22px 24px;display:flex;flex-direction:column">
+    <svg width="58" height="58" viewBox="0 0 32 32"><circle cx="10" cy="16" r="4" fill="#2D6A5E"/><path d="M17 9a10 10 0 0 1 0 14M22 5a15 15 0 0 1 0 22" stroke="#2D6A5E" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>
+    <h2 class="serif" style="font-size:32px;line-height:1.1;margin:18px 0 10px">Friends notice first.</h2>
+    <p class="muted" style="font-size:15.5px">Echo learns how <i>you</i> normally sound from short voice check-ins. If you drift from your own normal for a while, it quietly nudges a friend you picked, and coaches them on what to say.</p>
+    <ul class="tight muted small" style="margin:14px 0 22px"><li>Audio is analyzed on this phone, then erased.</li><li>Nobody sees your recordings, words or scores.</li><li>Echo doesn’t diagnose. It helps friends show up.</li></ul>
+    <div style="margin-top:auto"><button class="btn primary block" data-act="start-real">Set up with my voice</button>
+    <button class="btn block" style="margin-top:8px" data-act="demo-load">Watch Jordan’s story (demo)</button>
+    <button class="link small" style="margin:14px auto 0;display:block" data-act="start-pilot">I’m in the Echo pilot study</button></div></div></div>`;
+}
+function onboardPilot(){
+  const o=UI.onb;
+  return `<div class="app"><div class="apphead"><div><h2>Echo pilot study</h2><div class="sub">14 days · about 1 minute a day</div></div></div><div class="body">
+  <div class="card" style="background:var(--blue-soft);border:0"><p class="small" style="margin:0"><b>Shadow mode.</b> Echo runs normally but <b>never contacts anyone</b>. We’re measuring how often it <i>would</i> nudge a friend in everyday life, to find false alarms. This is not a mental-health test.</p></div>
+  <label class="lbl">Participant code <span>(from your team lead, e.g. P03, not your name)</span></label><input class="in" data-bind="onb.pid" value="${esc(o.pid||'')}" placeholder="P03" maxlength="6">
+  <div class="card" style="margin-top:14px;background:var(--paper)">
+   <div class="row"><div><b>I’m 13 or older</b></div><button class="switch ${o.age?'on':''}" data-act="onb-toggle" data-k="age"></button></div>
+   <div class="row"><div><b>Consent form signed</b><div class="small muted">By me, and by a parent or guardian if I’m under 18. Approved by our HOSA adviser.</div></div><button class="switch ${o.consent?'on':''}" data-act="onb-toggle" data-k="consent"></button></div>
+  </div>
+  <ul class="tight small muted"><li>Audio is analyzed on your phone and erased, same as always.</li><li>Your notes are <b>never</b> exported, only numbers.</li><li>You can stop any time and delete everything in Privacy.</li><li>If you’re ever struggling, Get help now still works: 988 is free, 24/7.</li></ul>
+  <button class="btn primary block" data-act="pilot-done">Start the pilot</button>
+  <button class="btn ghost block" style="margin-top:6px" data-act="reset-welcome">Back</button></div></div>`;
+}
+function pilotCard(){
+  if(!S.pilot) return '';
+  const days=new Set(S.checkins.filter(e=>e.source==='voice').map(e=>new Date(e.t).toDateString())).size;
+  const shadow=S.checkins.filter(e=>e.wouldNudge).length;
+  return `<div class="card" style="background:var(--blue-soft);border:0"><div class="eyebrow">Pilot ${esc(S.pilot.id)} · shadow mode</div>
+    <h3>Day ${Math.min(days,14)} of 14</h3><div class="progress"><i style="width:${Math.min(100,days/14*100)}%;background:var(--blue)"></i></div>
+    <p class="small">Voice check-ins on ${days} different day${days===1?'':'s'}. Echo would have nudged a friend ${shadow} time${shadow===1?'':'s'} (no one was contacted).</p>
+    <button class="btn" data-act="pilot-export">Export my pilot data (CSV)</button></div>`;
+}
+function surveyBlock(){
+  if(!S.pilot) return '';
+  const s=UI.survey, grp=(k,label,opts)=>`<label class="lbl">${label}</label><div class="chips">${opts.map(([v,l])=>`<button class="chip ${s[k]===v?'g':''}" style="cursor:pointer;font-size:12.5px;padding:6px 10px" data-act="survey" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
+  return `<div class="card" style="background:var(--paper);margin-top:10px"><div class="eyebrow">Pilot questions</div>
+    ${grp('day','How was your day overall?',[['1','1 · rough'],['2','2'],['3','3 · okay'],['4','4'],['5','5 · great']])}
+    ${grp('sick','Sick today?',[['none','No'],['cold','Cold / allergies'],['other','Other']])}
+    ${grp('sleep','Sleep last night',[['lt6','Under 6 h'],['6to8','6–8 h'],['gt8','8+ h']])}</div>`;
+}
+function pilotCSV(){
+  const cols=['participant','checkin','date','source','pitch_hz','pitch_var_st','rate_syl_s','pause_ratio','energy_db','mood_score','trap_present','trap_type','trap_conf','concern','cusum','tier','would_nudge','day_rating','sick','sleep'];
+  const r=v=>v==null||Number.isNaN(v)?'':typeof v==='number'?+v.toFixed(4):String(v).replace(/[",\n]/g,' ');
+  const rows=S.checkins.map((e,i)=>{const d=e.text.distortions[0];return [S.pilot.id,i+1,new Date(e.t).toISOString().slice(0,10),e.source,e.f.pitch,e.f.pitchVar,e.f.rate,e.f.pause,e.f.energy,e.f.mood,d?1:0,d?d.id:'',d?d.p:'',e.c,e.S,e.tier,e.wouldNudge?1:0,e.survey?.day,e.survey?.sick,e.survey?.sleep].map(r).join(',');});
+  return cols.join(',')+'\n'+rows.join('\n')+'\n';
+}
+function onboardA(){
+  const o=UI.onb;
+  return `<div class="app"><div class="apphead"><div><h2>Set up Echo</h2><div class="sub">About a minute. You can change all of this later.</div></div></div><div class="body">
+  <label class="lbl">Your first name</label><input class="in" data-bind="onb.name" value="${esc(o.name)}" placeholder="e.g. Jordan">
+  <label class="lbl">Friends Echo may nudge <span>(up to 3, comma separated)</span></label><input class="in" data-bind="onb.friends" value="${esc(o.friends)}" placeholder="e.g. Alex, Sam">
+  <label class="lbl">A trusted adult <span>(counselor, coach, parent)</span></label><input class="in" data-bind="onb.adult" value="${esc(o.adult)}" placeholder="e.g. Ms. Rivera">
+  <label class="lbl">Their phone <span>(optional, stays on this phone)</span></label><input class="in" data-bind="onb.adultPhone" value="${esc(o.adultPhone)}" inputmode="tel">
+  <div class="card" style="margin-top:14px;background:var(--paper)">
+   <div class="row"><div><b>Nudge my friends if I drift</b><div class="small muted">They only learn that you might like a check-in.</div></div><button class="switch on" data-act="onb-toggle" data-k="nudge" aria-label="Nudge friends"></button></div>
+   <div class="row"><div><b>In an emergency, alert my circle and trusted adult</b><div class="small muted">Only if Echo hears crisis language.</div></div><button class="switch on" data-act="onb-toggle" data-k="emerg" aria-label="Emergency alerts"></button></div>
+   <div class="row"><div><b>I’m 13 or older</b><div class="small muted">Echo is built for teens 13+ (COPPA).</div></div><button class="switch ${o.age?'on':''}" data-act="onb-toggle" data-k="age" aria-label="Age 13 or older"></button></div>
+  </div>
+  <button class="btn primary block" data-act="onb-done">Start learning my normal</button>
+  <p class="small muted" style="text-align:center">Echo needs ${CFG.CAL} check-ins to learn how you usually sound. No nudges during that time.</p>
+  </div></div>`;
+}
+function statusCard(){
+  const st=status(), n=S.user.name, fr=S.user.friends.filter(f=>f.nudge).map(f=>f.name);
+  const last7=S.checkins.slice(-7);
+  const dots=`<div class="dots">${last7.map(e=>`<span class="dot ${dotClass(e)}" title="Day ${e.day}"></span>`).join('')}${Array(Math.max(0,7-last7.length)).fill('<span class="dot"></span>').join('')}<span class="small muted" style="margin-left:6px">last 7 check-ins · only you see this</span></div>`;
+  const T={
+    new:['Welcome','Let’s learn your normal','Do your first check-in below. It takes about 20 seconds.'],
+    calibrating:['Learning your normal',`${Math.min(S.eng.hist.filter(h=>h.ok).length,CFG.CAL)} of ${CFG.CAL} check-ins`,'Echo compares you only to you, so it needs a few days first. No nudges yet.'],
+    steady:['This week','You sound like you','Your voice and words are close to your usual. Keep checking in.'],
+    watch:['This week','A heavier stretch',`A few things have been different lately. That’s normal sometimes. Want to try a quick Clarity exercise?`],
+    nudged:['Heads up',`Echo let ${fr.join(' & ')||'your circle'} know`,`You’ve sounded different from your normal for a few days, so Echo told ${fr.join(' and ')||'your friends'} you might like a check-in. They didn’t get your recordings, words or any scores.`],
+    crisis:['Safety','Let’s get you support','']
+  }[st];
+  const cal=st==='calibrating'?`<div class="progress"><i style="width:${Math.min(100,S.eng.hist.filter(h=>h.ok).length/CFG.CAL*100)}%"></i></div>`:'';
+  return `<div class="card status st-${st}"><div class="eyebrow">${T[0]}</div><h3>${esc(T[1])}</h3><p class="small">${T[2]}</p>${cal}${S.checkins.length?dots:''}
+   ${st==='watch'?'<button class="btn" style="margin-top:10px" data-act="atab" data-t="reframe">Open Clarity</button>':''}</div>`;
+}
+function resultCard(){
+  const e=S.checkins.find(x=>x.id===UI.result); if(!e) return '';
+  const d=e.text.distortions;
+  let trap='';
+  if(d.length){ trap=`<div class="trap"><b>Thinking trap spotted: ${esc(d[0].name)}</b><div class="thought" style="font-size:15px;margin:6px 0">${highlight(e.note,d)}</div><button class="btn primary" data-act="reframe-from" data-id="${e.id}">Untangle it (2 min)</button></div>`; }
+  return `<div class="card"><div class="erased">${ICON.trash} Check-in saved · audio erased · 0 bytes kept</div>
+    <div class="small muted">Day ${e.day} ${chipFor(e)} ${e.text.bullying?'<span class="chip b">Echo can share bullying resources</span>':''}</div>${trap}
+    ${e.text.bullying?`<p class="small">Being left out or picked on is never your fault. <a href="#" data-act="atab" data-t="circle">Talking to ${esc(S.user.adult.name||'a trusted adult')}</a> can help, and stopbullying.gov has more.</p>`:''}
+    <button class="link small" data-act="dismiss-result">Dismiss</button></div>`;
+}
+function checkinCard(){
+  const prompt=PROMPTS[S.day%PROMPTS.length];
+  if(UI.rec==='recording') return `<div class="card"><div class="eyebrow">Listening · audio stays in memory only</div><h3>${esc(prompt)}</h3>
+    <canvas class="wave" id="wave"></canvas>
+    <div class="live" style="margin:8px 0"><div><b id="liveT">0s</b><span>of 30s</span></div><div><b id="liveP">—</b><span>pitch</span></div><div><b id="liveS">…</b><span>right now</span></div></div>
+    <div class="micwrap"><button class="mic stop pulse" data-act="rec-stop" aria-label="Stop">${ICON.stop}</button><span class="small muted">Tap to finish</span></div></div>`;
+  if(UI.rec==='review'){
+    const f=UI.live.f;
+    const demo=S.mode==='demo';
+    return `<div class="card"><div class="eyebrow">What Echo heard</div>
+     <div class="readout">${FEAT.filter(F=>F.k!=='mood').map(F=>`<div><b>${f[F.k]!=null?F.fmt(f[F.k]):'—'}</b><span>${F.label}</span></div>`).join('')}<div><b>${f.speechSec.toFixed(1)} s</b><span>speech analyzed</span></div></div>
+     <div class="erased">${ICON.trash} Audio erased: ${UI.live.samples.toLocaleString()} samples analyzed, 0 bytes kept</div>
+     ${demo?`<p class="small muted">Demo mode: this was your real voice, analyzed live and erased. It isn’t mixed into Jordan’s simulated history (different voice).</p><button class="btn block" data-act="rec-cancel">Done</button>`
+     :`<label class="lbl">Anything on your mind? <span>optional · stays on this phone</span></label><textarea class="in" data-bind="note" placeholder="A sentence or two is plenty.">${esc(UI.note)}</textarea>
+      ${surveyBlock()}
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn primary" style="flex:1" data-act="save-voice">Save check-in</button><button class="btn" data-act="rec-cancel">Discard</button></div>`}</div>`;
+  }
+  if(UI.rec==='typing') return `<div class="card"><div class="eyebrow">Typed check-in</div><h3>${esc(prompt)}</h3>
+     <textarea class="in" data-bind="note" placeholder="A sentence or two is plenty.">${esc(UI.note)}</textarea>
+     <p class="small muted">Typed check-ins only use your words, so they count a little less than voice.</p>${surveyBlock()}
+     <div style="display:flex;gap:8px"><button class="btn primary" style="flex:1" data-act="save-typed">Save check-in</button><button class="btn" data-act="rec-cancel">Cancel</button></div></div>`;
+  return `<div class="card"><div class="eyebrow">Today’s check-in · about 20 seconds</div><h3>${esc(prompt)}</h3>
+    <div class="micwrap"><button class="mic" data-act="rec-start" aria-label="Start voice check-in">${ICON.mic}</button>
+    <span class="small muted" style="text-align:center">Tap and talk. Analyzed on this phone, then erased.</span>
+    <button class="link small" data-act="type-instead">Can’t talk right now? Type instead</button></div></div>`;
+}
+function homeA(){
+  const hist=S.checkins.slice(-6).reverse();
+  return pilotCard()+statusCard()+resultCard()+checkinCard()+(hist.length?`<div class="card"><div class="eyebrow">Recent check-ins</div><ul class="hist">${hist.map(e=>`<li><span class="d">Day ${e.day}</span><span class="n">${esc(e.note||'(voice only)')}<br>${chipFor(e)}</span></li>`).join('')}</ul></div>`:'');
+}
+function reframeA(){
+  const r=UI.rf;
+  const bar=`<div class="steps">${[0,1,2,3].map(i=>`<i class="${i<=r.step?'on':''}"></i>`).join('')}</div>`;
+  if(r.step===0) return bar+`<div class="card"><div class="eyebrow">Step 1 · Catch it</div><h3>What’s the thought that keeps coming back?</h3>
+    <textarea class="in" data-bind="rf.thought" placeholder="e.g. I always mess everything up.">${esc(r.thought)}</textarea>
+    <button class="btn primary block" style="margin-top:10px" data-act="rf-analyze">Look at it with me</button>
+    <p class="small muted">Based on CBT tools: Catch it → Check it → Change it, Put it on trial, and the Friend test. Clarity is a practice tool, not therapy.</p></div>
+    ${S.reframes.length?`<div class="card"><div class="eyebrow">Your past reframes</div>${S.reframes.slice(-3).reverse().map(x=>`<div class="trap"><div class="small muted">Belief ${x.before} → ${x.after}</div><b class="serif" style="font-weight:500">${esc(x.reframe)}</b></div>`).join('')}</div>`:''}`;
+  if(r.step===1) return bar+`<div class="card"><div class="eyebrow">Step 1 · Catch it</div><div class="thought">${highlight(r.thought,r.dist)}</div>
+    ${r.dist.length?r.dist.map(d=>{const D=DIST.find(x=>x.id===d.id);return `<div class="trap"><b>${esc(D.name)} ${d.p?`<span class="chip g">model ${Math.round(d.p*100)}% sure</span>`:''}</b><span class="small">${D.explain}</span></div>`}).join(''):'<p class="small">No common thinking trap jumped out. You can still put the thought on trial.</p>'}
+    <label class="lbl">How much do you believe it right now? <span id="bv">${r.before}%</span></label>
+    <input type="range" class="range" min="0" max="100" value="${r.before}" data-bind="rf.before" data-show="#bv">
+    <button class="btn primary block" style="margin-top:10px" data-act="rf-next">Put it on trial</button></div>`;
+  if(r.step===2){ const D=DIST.find(x=>x.id===r.dist[0]?.id);
+    return bar+`<div class="card"><div class="eyebrow">Step 2 · Check it · Put it on trial</div><div class="thought">${esc(r.thought)}</div>
+    ${D?`<p class="small"><b>Question for the court:</b> ${D.check}</p>`:''}
+    <label class="lbl">Evidence for the thought</label><textarea class="in" data-bind="rf.evFor" placeholder="Facts only, not feelings.">${esc(r.evFor)}</textarea>
+    <label class="lbl">Evidence against it</label><textarea class="in" data-bind="rf.evAgainst" placeholder="Times it wasn’t true. Things you did well.">${esc(r.evAgainst)}</textarea>
+    <label class="lbl">The friend test <span>If ${esc(friendName())} said this about themselves, what would you tell them?</span></label><textarea class="in" data-bind="rf.friend">${esc(r.friend)}</textarea>
+    <button class="btn primary block" style="margin-top:10px" data-act="rf-next">Reach a verdict</button></div>`;}
+  if(r.step===3) return bar+`<div class="card"><div class="eyebrow">Step 3 · Change it</div><p class="small">Write a more balanced version. It doesn’t have to be positive, just fair.</p>
+    ${r.friend?`<div class="trap small"><b>You told your friend:</b>${esc(r.friend)}</div>`:''}
+    <textarea class="in" data-bind="rf.reframe" placeholder="e.g. I’ve been behind this week, and I can catch up one thing at a time.">${esc(r.reframe)}</textarea>
+    <div id="rfFb">${reframeFeedback(r.reframe)}</div>
+    <label class="lbl">Now, how much do you believe the original thought? <span id="av">${r.after}%</span></label>
+    <input type="range" class="range" min="0" max="100" value="${r.after}" data-bind="rf.after" data-show="#av">
+    <button class="btn primary block" style="margin-top:10px" data-act="rf-finish">Save my reframe</button></div>`;
+  return bar+`<div class="card"><div class="eyebrow">Verdict</div><h3>Belief went from ${r.before}% to ${r.after}%</h3>
+    <div class="thought">${esc(r.reframe)}</div><p class="small muted">Saved on this phone only. Thoughts aren’t facts, and you just proved it.</p>
+    <button class="btn block" data-act="rf-reset">Untangle another thought</button></div>`;
+}
+function reframeFeedback(t){
+  if(!t.trim()) return '';
+  const a=analyzeText(t,{fast:true}), chips=[];
+  if(a.distortions.length) chips.push(`<span class="chip a">Still has “${esc(a.distortions[0].hits[0])}”. Try softer words</span>`);
+  else chips.push('<span class="chip g">No thinking traps</span>');
+  if(/\b(and|but|yet|still|sometimes|right now|so far|one step)\b/i.test(t)) chips.push('<span class="chip g">Balanced</span>');
+  if(/\b(can|will try|learn|okay to|allowed|enough)\b/i.test(t)) chips.push('<span class="chip g">Self-compassion</span>');
+  return `<div class="chips">${chips.join('')}</div>`;
+}
+function circleA(){
+  const u=S.user;
+  return `<div class="card"><div class="eyebrow">Friends Echo may nudge</div>
+    ${u.friends.map((f,i)=>`<div class="row"><div><b>${esc(f.name)}</b><div class="small muted">${f.nudge?'Can receive check-in nudges':'Will not be nudged'}</div></div><button class="switch ${f.nudge?'on':''}" data-act="toggle-friend" data-i="${i}" aria-label="Nudge ${esc(f.name)}"></button></div>`).join('')||'<p class="small muted">No friends added yet.</p>'}
+    </div>
+    <div class="card"><div class="eyebrow">Trusted adult</div><p><b>${esc(u.adult.name||'Not set')}</b></p><p class="small muted">Only contacted in an emergency, and only if you allow it below.</p>
+    <div class="row"><div><b>Drift nudges</b><div class="small muted">Tell friends when I’ve sounded different for a while</div></div><button class="switch ${u.consentNudge?'on':''}" data-act="toggle-consent" data-k="consentNudge"></button></div>
+    <div class="row"><div><b>Emergency alerts</b><div class="small muted">If Echo hears crisis language, alert my circle and trusted adult</div></div><button class="switch ${u.consentEmergency?'on':''}" data-act="toggle-consent" data-k="consentEmergency"></button></div></div>
+    <div class="card"><div class="eyebrow">Exactly what a friend receives</div>
+    <div class="payload">${esc(JSON.stringify({type:'check_in_nudge',from:u.name,message:`${u.name} might appreciate a check-in today.`},null,1))}</div>
+    <p class="small muted">That’s the whole message. No audio, no words, no scores, no reason.</p></div>`;
+}
+function privacyA(){
+  const n=S.checkins.length, bytes=new Blob([localStorage.getItem(KEY)||'']).size;
+  return `<div class="card"><div class="eyebrow">Right now</div>
+    <div class="kv"><span>Audio recordings stored</span><b>0</b></div>
+    <div class="kv"><span>Network requests made by Echo</span><b id="netA">${NET.count}</b></div>
+    <div class="kv"><span>Check-ins on this phone</span><b>${n}</b></div>
+    <div class="kv"><span>Total data on this phone</span><b>${(bytes/1024).toFixed(1)} KB</b></div></div>
+    <div class="card"><div class="eyebrow">How Echo protects you</div><ul class="tight small">
+    <li><b>On-device AI.</b> Voice and text are analyzed on this phone. Try airplane mode: everything still works.</li>
+    <li><b>Audio is erased.</b> The mic stream is closed and the memory buffer zeroed right after analysis.</li>
+    <li><b>Only numbers are kept</b>: 5 voice measurements and a word-tone score per check-in.</li>
+    <li><b>Data minimization.</b> Friends get one sentence. Never scores or reasons.</li>
+    <li><b>You’re in control.</b> Choose who’s nudged, export or delete everything any time.</li></ul></div>
+    ${S.pilot?'<button class="btn primary block" style="margin-bottom:8px" data-act="pilot-export">Export pilot data (CSV, numbers only)</button>':''}
+    <button class="btn block" data-act="export">Export my data (JSON)</button>
+    <button class="btn block" style="margin-top:8px;color:var(--coral)" data-act="delete-all">Delete everything</button>`;
+}
+function crisisA(){
+  const a=S.user.adult, fr=S.user.friends.filter(f=>f.nudge).map(f=>f.name);
+  return `<div class="crisis"><div class="eyebrow" style="color:var(--coral)">Echo paused coaching</div>
+   <h2>You don’t have to handle this alone.</h2>
+   <p class="small">Let’s get you to someone trained to help, right now. It’s free and confidential, any time.</p>
+   <a class="bigbtn red" href="tel:988">${ICON.phone}<div><b>Call 988</b><span>Suicide &amp; Crisis Lifeline, 24/7</span></div></a>
+   <a class="bigbtn" href="sms:988">${ICON.chat}<div><b>Text 988</b><span>If talking feels like too much</span></div></a>
+   <a class="bigbtn" href="sms:741741?body=HOME">${ICON.chat}<div><b>Text HOME to 741741</b><span>Crisis Text Line</span></div></a>
+   ${a.name?`<a class="bigbtn" href="${a.phone?'tel:'+esc(a.phone):'#'}">${ICON.people}<div><b>Reach ${esc(a.name)}</b><span>Your trusted adult</span></div></a>`:''}
+   <p class="small"><b>In immediate danger? Call 911.</b></p>
+   <div class="breathe"><i></i><div class="small"><b>Breathe with the circle</b>In for 4, hold for 4, out for 6.</div></div>
+   ${S.crisis.notified?`<p class="small muted">Because you allowed it in setup, Echo let ${esc([...fr,a.name].filter(Boolean).join(', '))} know you may need support. They didn’t get your words.</p>`
+     :`<button class="btn block" data-act="crisis-notify">Let my circle know I need support</button>`}
+   <button class="btn ghost block" style="margin-top:8px" data-act="crisis-close">I’m safe right now. Go back</button></div>`;
+}
+
+/* =========================================================================
+   RENDER: phone B (the friend)
+   ========================================================================= */
+function renderB(){
+  const el=$('#B'); if(!el) return;
+  const me=friendName(), them=S.user.name||'Your friend';
+  $('#labelB').textContent=S.user.friends[0]?`${me}’s phone`:'Friend’s phone';
+  const banner=UI.bannerB?`<div class="banner ${UI.bannerB.type==='urgent_support'?'urgent':''}" data-act="btab" data-t="coach"><div class="ic">${ICON.heart}</div><div><b>Echo · now</b><p>${esc(UI.bannerB.message)}</p></div></div>`:'';
+  if(S.pilot){ el.innerHTML=`<div class="notch"></div><div class="app"><div class="body" style="padding:80px 24px;text-align:center"><p class="serif" style="font-size:20px">Pilot shadow mode</p><p class="small muted">During the pilot, Echo never contacts friends. It only records when it <i>would</i> have sent a nudge, so the team can measure false alarms.</p></div></div>`; return; }
+  if(!S.mode||S.mode==='onboard'||S.mode==='onboard-pilot'){ el.innerHTML=`<div class="notch"></div><div class="app"><div class="body" style="padding:80px 24px;text-align:center"><p class="serif" style="font-size:20px">Nothing here yet.</p><p class="small muted">When someone adds you to their circle, Echo will only reach out if they might need you.</p></div></div>`; return; }
+  const tabs={circle:circleB,coach:coachB,help:helpB};
+  el.innerHTML=`<div class="notch"></div>${banner}<div class="app"><div class="apphead"><div><h2>${({circle:'Hey, '+esc(me),coach:'Co-pilot',help:'Get help'})[UI.bTab]}</h2><div class="sub">${({circle:'Your circle',coach:'Coaching for what to say',help:'When it’s bigger than a friend can handle'})[UI.bTab]}</div></div></div>
+   <div class="body">${tabs[UI.bTab]()}</div>
+   <nav class="tabbar">${[['circle','Circle',ICON.people],['coach','Co-pilot',ICON.chat],['help','Get help',ICON.buoy]].map(([k,l,i])=>`<button class="${UI.bTab===k?'on':''}" data-act="btab" data-t="${k}">${i}${l}</button>`).join('')}</nav></div>`;
+}
+function circleB(){
+  const them=S.user.name, inbox=S.inbox.map((m,i)=>({m,i})).reverse();
+  const days=S.checkins.slice(-7);
+  const lastNudge=S.inbox.map(m=>m.type).lastIndexOf('check_in_nudge');
+  const fbBlock=(m,i)=>{
+    if(m.type!=='check_in_nudge') return '';
+    if(m.feedback!=null) return `<p class="small" style="margin-top:10px"><b>Thanks.</b> ${m.feedback?`Echo will keep paying attention to these signals for ${esc(them)}.`:`Echo learned that this pattern was a false alarm for ${esc(them)} and adjusted.`}</p>`;
+    if(i!==lastNudge) return '';
+    return `<div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(28,42,41,.12)"><div class="small"><b>After you checked in, how was ${esc(them)}?</b><br>Your answer is 1 bit, no details. It teaches ${esc(them)}’s Echo.</div>
+      <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn" data-act="nudge-fb" data-i="${i}" data-v="1">Going through something</button><button class="btn" data-act="nudge-fb" data-i="${i}" data-v="0">They were fine</button></div></div>`;
+  };
+  return `${inbox.map(({m,i})=>`<div class="card nudge ${m.type==='urgent_support'?'urgent':''}"><div class="eyebrow">${m.type==='urgent_support'?'Urgent':'Nudge'} · Day ${m.day}</div>
+     <h3>${esc(m.message)}</h3>
+     <p class="small">${m.type==='urgent_support'?'Echo stopped coaching. Use the steps in Get help.':'Echo doesn’t share why, and you don’t need a reason to reach out.'}</p>
+     <button class="btn ${m.type==='urgent_support'?'red':'primary'}" data-act="btab" data-t="${m.type==='urgent_support'?'help':'coach'}">${m.type==='urgent_support'?'What to do now':'Coach me'}</button>${fbBlock(m,i)}</div>`).join('')}
+   <div class="card"><div class="eyebrow">${esc(them)}</div><div class="dots">${days.map(()=>'<span class="dot g"></span>').join('')}<span class="small muted" style="margin-left:6px">checked in ${days.length} of the last 7 days</span></div>
+   <p class="small muted">You can see that ${esc(them)} checked in, never what they said or how they sounded.</p></div>
+   ${inbox.length?'':`<div class="card"><p class="serif" style="font-size:18px;margin:0">All quiet.</p><p class="small muted">Echo only reaches out if someone in your circle might need you.</p></div>`}`;
+}
+function coachB(){
+  const them=S.user.name||'your friend', c=UI.co;
+  const urgent=S.inbox.some(m=>m.type==='urgent_support')||c.crisis;
+  if(urgent) return helpB(true);
+  const openers=[`Hey, I’ve been thinking about you. How are you doing, really?`,`Want to grab food after school? My treat.`,`No reason, just wanted to say I’m glad we’re friends. How’s your week going?`];
+  return `<div class="card"><div class="eyebrow">1 · Reach out</div><h3>Pick an opener or write your own</h3>
+     ${openers.map(o=>`<button class="opener" data-act="use-opener" data-o="${esc(o)}">${esc(o)}</button>`).join('')}
+     <p class="small muted">Don’t mention Echo’s nudge unless you want to. Checking in “just because” works great.</p></div>
+   <div class="card"><div class="eyebrow">2 · Your message to ${esc(them)}</div>
+     <textarea class="in" id="draft" data-bind="co.draft" placeholder="Type your message. The co-pilot gives live feedback.">${esc(c.draft)}</textarea>
+     <div id="draftFb">${draftFeedback(c.draft)}</div></div>
+   <div class="card"><div class="eyebrow">3 · They replied</div><h3>Help me respond</h3>
+     <textarea class="in" data-bind="co.reply" placeholder="Paste or type what ${esc(them)} said. It stays on your phone.">${esc(c.reply)}</textarea>
+     <button class="btn primary block" style="margin-top:8px" data-act="analyze-reply">Suggest a response</button>
+     <div id="replyOut">${c.replyOut||''}</div></div>
+   <div class="card"><div class="eyebrow">Remember</div><ul class="tight small"><li>You’re a friend, not a therapist. Listening is the job.</li><li>Ask before giving advice.</li><li>If they mention hurting themselves, Echo will switch to getting real help.</li></ul></div>`;
+}
+function draftFeedback(t){
+  if(!t.trim()) return '<p class="small muted">Feedback appears as you type.</p>';
+  const r=coachDraft(t), col=r.score>=70?'var(--sage2)':r.score>=45?'#D9A441':'var(--coral)';
+  return `<div class="meter"><i style="width:${r.score}%;background:${col}"></i></div><div class="small"><b>${r.score>=70?'Supportive':r.score>=45?'Getting there':'Could land badly'}</b></div>
+   ${r.pos.length?`<div class="chips">${r.pos.map(p=>`<span class="chip g">✓ ${p.label}</span>`).join('')}</div>`:''}
+   ${r.neg.map(n=>`<div class="fb bad"><b>${n.why}</b>Try: ${n.try}</div>`).join('')}
+   ${!r.pos.length&&!r.neg.length?'<div class="fb good"><b>Tip</b>Add an open question (“how…?” or “what…?”) so they can say more than yes or no.</div>':''}`;
+}
+function analyzeReply(){
+  const t=UI.co.reply.trim(); if(!t){toast('Type what they said first.');return;}
+  const a=analyzeText(t);
+  if(a.crisis){ UI.co.crisis=true; logEvent('safety','Co-pilot safety layer: crisis language in reply. Coaching stopped.'); renderB(); renderL(); return; }
+  const themes=THEMES.filter(T=>T.re.test(t.toLowerCase()));
+  const replies=[reflect(t),...(themes[0]?.replies||['Thank you for telling me. What’s been the hardest part?','I’m here. Do you want to talk, or just hang out?'])].slice(0,4);
+  UI.co.replyOut=`<div style="margin-top:10px">${themes.length?`<div class="chips">${themes.map(T=>`<span class="chip b">${T.label}</span>`).join('')}</div>`:''}
+    ${themes[0]?.note?`<div class="fb bad"><b>Bring in an adult</b>${themes[0].note}</div>`:''}
+    ${replies.map((r,i)=>`<div class="reply"><span>${i===0?'<b class="small" style="display:block;color:var(--sage)">Reflect it back</b>':''}${esc(r)}</span><button class="btn" data-act="use-opener" data-o="${esc(r)}">Use</button></div>`).join('')}</div>`;
+  renderB();
+}
+function helpB(stop){
+  const them=S.user.name||'your friend';
+  return `${stop?`<div class="card status st-crisis"><div class="eyebrow">Co-pilot stopped coaching</div><h3>This needs a trained person, and you can help get them there.</h3><p class="small">You did the right thing by staying close. Here’s what to do next.</p></div>`:''}
+   <div class="card"><div class="eyebrow">A.C.T.</div>
+   <div class="trap"><b>Acknowledge</b><span class="small">Take it seriously. It’s okay to ask directly: “Are you thinking about killing yourself?” Asking does not put the idea in their head.</span></div>
+   <div class="trap"><b>Care</b><span class="small">“I care about you, and you’re not alone.” Stay with ${esc(them)}, in person or on the phone.</span></div>
+   <div class="trap"><b>Tell</b><span class="small">Tell a trusted adult now. Don’t promise to keep it secret.</span></div></div>
+   <a class="bigbtn red" href="tel:988">${ICON.phone}<div><b>Call 988 together</b><span>Suicide &amp; Crisis Lifeline, 24/7. You can call for a friend.</span></div></a>
+   <a class="bigbtn" href="sms:741741?body=HOME">${ICON.chat}<div><b>Text HOME to 741741</b><span>Crisis Text Line</span></div></a>
+   <a class="bigbtn" href="tel:911">${ICON.buoy}<div><b>Immediate danger? Call 911</b><span>Don’t leave them alone</span></div></a>
+   ${stop?'<button class="btn ghost block" data-act="co-reset">Back to coaching (only once they’re safe)</button>':''}`;
+}
+
+/* =========================================================================
+   RENDER: "Behind the AI" panel for judges
+   ========================================================================= */
+function renderL(){
+  const el=$('#L'); if(!el) return;
+  const tabs={pipeline:labPipeline,ml:labML,fairness:labFair,privacy:labPrivacy,card:labCard};
+  el.innerHTML=`<div class="eyebrow">For judges</div><h2>Behind the AI</h2><p class="muted small" style="margin:0">Every number here is computed live, on this device, by the same code the phones use.</p>
+   <div class="labtabs">${[['pipeline','Live pipeline'],['ml','ML models'],['fairness','Bias lab'],['privacy','Privacy log'],['card','Model card']].map(([k,l])=>`<button class="${UI.lTab===k?'on':''}" data-act="ltab" data-t="${k}">${l}</button>`).join('')}</div>${tabs[UI.lTab]()}`;
+  const dp=$('#daypill'); if(dp) dp.textContent=S.mode==='demo'?`Day ${S.day} · press → for next`:'';
+}
+function labPipeline(){
+  const e=S.checkins.at(-1);
+  const stage=!e?0:e.tier==='crisis'?5:e.fire||S.eng.episode?6:e.tier==='calibrating'?3:4;
+  const st=[['1 · Capture','20 s voice, in RAM only'],['2 · Features','voice DSP + transformer ensemble + mood model'],['3 · Personal baseline','median & MAD of your own normal'],['4 · Drift detector','CUSUM with weights learned from friend feedback'],['5 · Safety layer','crisis words override everything'],['6 · Action','nothing / nudge a friend / get help']];
+  let zb='<p class="small muted">No scored check-in yet. Load the demo story or check in.</p>';
+  if(e&&e.z){
+    zb=FEAT.filter(F=>e.z[F.k]!=null).map(F=>{const z=e.z[F.k],concern=F.dir===0?Math.abs(z)>1:F.dir*z>0.5,w=Math.min(50,Math.abs(z)/4*50);
+      return `<div class="zrow"><span>${F.label}</span><div class="ztrack"><i style="${z<0?`right:50%`:`left:50%`};width:${w}%;background:${concern?'#D9A441':'#B9C7C2'}"></i></div><span class="small muted">${z>=0?'+':''}${z.toFixed(1)}σ ${Math.abs(z)>=1?'· '+(z<0?F.lo:F.hi):''}</span></div>`}).join('')
+      +`<div class="legend"><span style="--c:#D9A441">moving in a direction linked to low mood</span><span style="--c:#B9C7C2">different, not concerning</span></div>
+      <div class="kv"><span>Concern score today</span><b>${e.c.toFixed(2)}</b></div><div class="kv"><span>Drift accumulator (CUSUM)</span><b>${e.S.toFixed(2)} / ${CFG.H}</b></div>
+      ${e.text.distortions.length?`<div class="kv"><span>Thinking traps in words</span><b>${e.text.distortions.map(d=>esc(d.name)).join(', ')}</b></div>`:''}`;
+  } else if(e&&e.tier==='crisis') zb='<div class="callout warn"><b>Safety layer fired.</b> Crisis language skips scoring entirely: coaching stops and crisis resources show immediately.</div>';
+  return `<div class="flow">${st.map((s,i)=>`<div class="st ${i+1===stage?(stage===5?'alarm':'hot'):''}"><b>${s[0]}</b>${s[1]}</div>`).join('')}</div>
+   <h3>Latest check-in vs. this person’s own normal ${e?`<span class="chip">Day ${e.day}</span>`:''}</h3>${zb}
+   <h3>Drift over time</h3>${cusumChart()}
+   <p class="small muted">A nudge only fires when the accumulator crosses ${CFG.H} <i>and</i> at least ${CFG.PERSIST} of the last 5 check-ins were elevated. One bad day never triggers it. Elevated days are kept out of the baseline so “normal” doesn’t slowly drift down with someone’s mood.</p>`;
+}
+function cusumChart(){
+  const xs=S.checkins; if(xs.length<2) return '<p class="small muted">Needs at least 2 check-ins.</p>';
+  const W=560,H=170,pl=30,pr=10,pt=10,pb=24,max=Math.max(CFG.H*1.6,...xs.map(e=>e.S||0));
+  const X=i=>pl+i*(W-pl-pr)/Math.max(1,xs.length-1), Y=v=>pt+(1-v/max)*(H-pt-pb);
+  const pts=xs.map((e,i)=>`${X(i)},${Y(e.S||0)}`).join(' ');
+  const bars=xs.map((e,i)=>e.c!=null?`<rect x="${X(i)-4}" y="${Y(Math.min(e.c,max))}" width="8" height="${H-pb-Y(Math.min(e.c,max))}" rx="2" fill="${e.c>=CFG.ELEV?'#E8C27A':'#D5DED9'}"/>`:'').join('');
+  const marks=xs.map((e,i)=>e.fire?`<g><circle cx="${X(i)}" cy="${Y(e.S)}" r="6" fill="#2F5F8F"/><text x="${X(i)}" y="${Y(e.S)-10}" text-anchor="middle" font-size="11" font-weight="700" fill="#2F5F8F">nudge</text></g>`:e.tier==='crisis'?`<g><circle cx="${X(i)}" cy="${Y(0)}" r="6" fill="#B23B26"/><text x="${X(i)}" y="${Y(0)-10}" text-anchor="middle" font-size="11" font-weight="700" fill="#B23B26">safety</text></g>`:'').join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Drift accumulator over days">
+   <line x1="${pl}" x2="${W-pr}" y1="${Y(CFG.H)}" y2="${Y(CFG.H)}" stroke="#2F5F8F" stroke-dasharray="5 4"/><text x="${W-pr}" y="${Y(CFG.H)-5}" text-anchor="end" font-size="11" fill="#2F5F8F">nudge threshold</text>
+   ${bars}<polyline points="${pts}" fill="none" stroke="#2D6A5E" stroke-width="2.5" stroke-linejoin="round"/>${xs.map((e,i)=>`<circle cx="${X(i)}" cy="${Y(e.S||0)}" r="2.6" fill="#2D6A5E"/>`).join('')}${marks}
+   <line x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}" stroke="#C9C2B4"/>
+   ${xs.map((e,i)=>i%2===0||i===xs.length-1?`<text x="${X(i)}" y="${H-7}" text-anchor="middle" font-size="10" fill="#8C9592">${e.day}</text>`:'').join('')}
+   <text x="4" y="${Y(0)}" font-size="10" fill="#8C9592">0</text><text x="4" y="${Y(CFG.H)+4}" font-size="10" fill="#8C9592">${CFG.H}</text></svg>
+   <div class="legend"><span style="--c:#2D6A5E">drift accumulator</span><span style="--c:#E8C27A">daily concern (elevated)</span><span style="--c:#D5DED9">daily concern (normal)</span></div>`;
+}
+
+/* ---------- ML models tab ---------- */
+const SHORT={none:'None',allnothing:'All/none',catastrophe:'Catastr.',mind:'Mind read',fortune:'Fortune',should:'Should',label:'Label',personal:'Personal.',emotional:'Emotion.',discount:'Discount',overgen:'Overgen.',filter:'Filter',neg:'Negative',neu:'Neutral',pos:'Positive'};
+const pc=v=>Math.round(v*100)+'%';
+function cmGrid(cm,classes){
+  const max=Math.max(...cm.flat());
+  return `<div style="overflow-x:auto"><table class="cm"><tr><th></th>${classes.map(c=>`<th title="${c}"><span>${SHORT[c]}</span></th>`).join('')}</tr>
+   ${cm.map((row,i)=>`<tr><th style="text-align:right">${SHORT[classes[i]]}</th>${row.map((v,j)=>`<td style="background:${v?(i===j?`rgba(63,138,122,${0.2+0.8*v/max})`:`rgba(178,59,38,${0.25+0.6*v/max})`):'#fff'};color:${v&&v/max>0.5?'#fff':'var(--ink)'}">${v||''}</td>`).join('')}</tr>`).join('')}</table></div>
+   <p class="small muted">Rows = true label, columns = model’s guess. Green diagonal = correct.</p>`;
+}
+function tryOut(t){
+  if(!t.trim()) return '<p class="small muted">Type a sentence to see the model’s probabilities.</p>';
+  const mp=softmaxPredict(ML.mood,featurize(t));
+  let top, who;
+  if(TF.ready){ const r=tfPredict(t); top=TF.meta.appIds.map((c,i)=>[c,r.p[i]]).sort((a,b)=>b[1]-a[1]).slice(0,4); who=`Transformer · ${Math.round(r.ms)} ms on this device`; }
+  else { const tp=softmaxPredict(ML.trap,featurize(t)); top=ML.trap.classes.map((c,i)=>[c,tp[i]]).sort((a,b)=>b[1]-a[1]).slice(0,4); who='Starter model'; }
+  const a=analyzeText(t);
+  return `${a.crisis?'<div class="callout warn small"><b>Safety layer would fire.</b> Crisis language skips the models entirely.</div>':''}<div class="small muted" style="margin-bottom:4px">${who}</div>
+   ${top.map(([c,p])=>`<div class="zrow" style="grid-template-columns:110px 1fr 46px"><span>${c==='none'?'No trap':DIST.find(d=>d.id===c).name}</span><div class="ztrack plain" style="border-radius:6px"><i style="left:0;width:${p*100}%;background:${c==='none'?'#B9C7C2':'var(--sage2)'}"></i></div><b class="small">${pc(p)}</b></div>`).join('')}
+   <div class="small" style="margin-top:6px">Mood: ${ML.mood.classes.map((c,i)=>`${SHORT[c]} <b>${pc(mp[i])}</b>`).join(' · ')}${a.distortions[0]?` · words that tipped it: <b>${esc(a.distortions[0].hits.join(', '))}</b>`:''}</div>`;
+}
+function labTransformer(){
+  if(!TF.ready) return `<div class="callout warn small"><b>Transformer not loaded.</b> Put <code>echo-model.js</code> next to index.html to enable the fine-tuned model. Echo is using its starter model for now.</div>`;
+  const m=TF.meta.metrics, P=UI.parity, TC=UI.teen||TEEN_CHECK, lbl=TF.meta.labels.map(l=>l.replace(' thinking','').replace(' statements','').replace('No Distortion','None'));
+  const f1=Object.entries(m.per_class_f1).filter(([k])=>k!=='No Distortion').sort((a,b)=>b[1]-a[1]);
+  return `<h3>1 · Fine-tuned transformer <span class="chip g">real clinical text</span></h3>
+   <p class="small">A <b>MiniLM-L6 transformer</b> (${(TF.params/1e6).toFixed(1)}M parameters, the same architecture family as modern language models) fine-tuned on <b>${(m.train_n+m.val_n).toLocaleString()}</b> real patient messages labeled by psychology researchers for 10 thinking traps (Shreevastava &amp; Foltz, 2021). Compressed to 8-bit and run by a transformer engine we wrote in plain JavaScript, with no internet and no libraries. Loaded in ${TF.loadMs} ms.</p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0">
+    <div class="card" style="flex:1;margin:0;min-width:130px"><div class="eyebrow">Spots a thinking trap</div><div class="big" style="color:var(--sage)">${pc(m.detect_acc)}</div><div class="small muted">F1 ${m.detect_f1.toFixed(2)} · always guessing: ${pc(m.majority_detect)}</div></div>
+    <div class="card" style="flex:1;margin:0;min-width:130px"><div class="eyebrow">Names the right trap</div><div class="big">${pc(m.type_acc)}</div><div class="small muted">top-2: ${pc(m.type_top2)} · most common guess: ${pc(m.majority_type)}</div></div>
+    <div class="card" style="flex:1;margin:0;min-width:130px"><div class="eyebrow">Test set</div><div class="big">${m.n}</div><div class="small muted">real messages it never saw in training</div></div></div>
+   <p class="small">Naming the exact trap is genuinely hard: in the original study, the human labelers themselves agreed only about a third of the time. So Echo uses the transformer for the reliable part (is there a trap?) and shows the trap type as a gentle suggestion, never a verdict.</p>
+   ${cmGrid(m.confusion,TF.meta.appIds)}
+   <h3>Does it work on how teens actually write?</h3>
+   <p class="small">Clinical messages are long and formal; check-ins are short and casual. We tested on ${TC.n} teen-style sentences (${TC.traps} with a thinking trap, ${TC.normal} without). The transformer alone flagged too many normal sentences, so Echo combines it with our starter model, which learned casual language.</p>
+   <table class="tbl"><tr><th>Model</th><th>Traps caught</th><th>Normal sentences wrongly flagged</th><th>Accuracy</th></tr>
+   ${TC.rows.map((r,i)=>`<tr><td>${i===2?'<b>'+r[0]+'</b>':r[0]}</td><td>${pc(r[1])}</td><td style="color:${r[2]>0.2?'var(--coral)':'inherit'}">${pc(r[2])}</td><td>${i===2?'<b>'+pc(r[3])+'</b>':pc(r[3])}</td></tr>`).join('')}</table>
+   <p class="small muted">${TC.live?'Just recomputed on this device.':'Snapshot from our last run.'} The starter model is scored out-of-fold, so it’s never graded on sentences it trained on. These sentences were written by our team, so a real pilot is the true test.
+   <button class="btn" style="margin-top:6px" data-act="teen-check">Re-run this check live (about 30 s)</button></p>
+   <details><summary class="small" style="cursor:pointer;font-weight:600">F1 score per trap (clinical test set)</summary><table class="tbl">${f1.map(([k,v])=>`<tr><td>${esc(k)}</td><td><b>${v.toFixed(2)}</b></td></tr>`).join('')}</table></details>
+   ${P?`<div class="callout small"><b>Verified:</b> our JavaScript engine reproduces PyTorch: same answer on ${P.agree}/${P.n} held-out messages (largest difference in raw scores ${P.maxDiff.toExponential(1)}), and our tokenizer matches Hugging Face’s on ${P.idsMatch}/${P.tokN} sentences.</div>`
+     :`<div class="callout small"><b>Prove it’s the real model.</b> Re-run ${window.ECHO_TF.parity?.ids.length||0} held-out messages through our JavaScript engine and compare with PyTorch’s answers. <button class="btn" style="margin-top:6px" data-act="tf-verify">Run verification (about 20 s)</button></div>`}`;
+}
+function labML(){
+  const T=ML.trapEval, M=ML.moodEval, st=S.eng, fbs=st.fb||[];
+  const wrong=T.wrong.slice(0,4);
+  const wBars=FEAT.map(F=>{const w=(st.w||priorWeights())[F.k], r=w/F.w;
+    return `<div class="zrow" style="grid-template-columns:118px 1fr 96px"><span>${F.label}${F.anchored?' 🔒':''}</span><div class="ztrack plain" style="border-radius:6px"><i style="left:0;width:${Math.min(100,w/2/F.w*100)}%;background:${r<0.95?'var(--coral)':r>1.05?'var(--sage2)':'#9FB3AD'}"></i><i style="left:50%;width:1.5px;background:var(--ink);top:-3px;bottom:-3px"></i></div><span class="small">${w.toFixed(2)} ${r<0.95?'↓ trusted less':r>1.05?'↑ trusted more':'· prior'}</span></div>`;}).join('');
+  return `<div class="callout"><b>Yes, Echo uses machine learning.</b> ${TF.ready?'Four':'Three'} learned models run on this device. Nothing is sent to a server.</div>
+   ${labTransformer()}
+   <h3>${TF.ready?'2 · Starter model (team-written sentences)':'1 · Thinking-trap classifier'}</h3>
+   ${TF.ready?'<p class="small muted">Our first model, trained in the browser on sentences we wrote. The transformer above replaced it for thinking traps; it still powers the live feedback while you type, because it’s instant.</p>':''}
+   <p class="small">Multinomial logistic regression trained with stochastic gradient descent on <b>${ML.n.trap}</b> labeled sentences across 10 classes (9 CBT thinking traps + none). Features: ${ML.n.vocab.toLocaleString()} words and word pairs, with negation marking. Class-balanced loss, L2 regularization.</p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0">
+    <div class="card" style="flex:1;margin:0;min-width:120px"><div class="eyebrow">Held-out accuracy</div><div class="big" style="color:var(--sage)">${pc(T.acc)}</div><div class="small muted">${ML.n.trapTest} unseen sentences · guessing = 10%</div></div>
+    <div class="card" style="flex:1;margin:0;min-width:120px"><div class="eyebrow">5-fold cross-val</div><div class="big">${pc(ML.trapCV.mean)}</div><div class="small muted">± ${Math.round(ML.trapCV.sd*100)} pts · macro-F1 ${T.f1.toFixed(2)}</div></div>
+    <div class="card" style="flex:1;margin:0;min-width:120px"><div class="eyebrow">Our old rules</div><div class="big" style="color:var(--coral)">${pc(ML.rulesAcc)}</div><div class="small muted">same test sentences</div></div></div>
+   <p class="small">The learned model beats our hand-written rules by <b>${Math.round((T.acc-ML.rulesAcc)*100)} points</b>, mostly on sentences without obvious keywords, like “I bet my teammates were rolling their eyes at me.”</p>
+   ${cmGrid(T.cm,ML.trap.classes)}
+   <details><summary class="small" style="cursor:pointer;font-weight:600">What the model learned: top signals per trap</summary>
+   <table class="tbl">${ML.trap.classes.filter(c=>c!=='none').map(c=>`<tr><td style="width:140px">${DIST.find(d=>d.id===c).name}</td><td class="small">${classSignature(ML.trap,c,5).map(esc).join(' · ')}</td></tr>`).join('')}</table></details>
+   ${wrong.length?`<details><summary class="small" style="cursor:pointer;font-weight:600">Where it gets it wrong (${T.wrong.length} test mistakes)</summary>${wrong.map(w=>`<div class="logline"><span>“${esc(w.text)}”<br><span class="muted">true: ${SHORT[w.truth]} · model said: ${SHORT[w.pred]} (${pc(w.conf)})</span></span></div>`).join('')}</details>`:''}
+   <h3>Try it</h3><input class="in" data-bind="mlTry" value="${esc(UI.mlTry||'')}" placeholder="e.g. My friends are probably sick of me"><div id="mlTryOut" style="margin-top:8px">${tryOut(UI.mlTry||'')}</div>
+   <h3>${TF.ready?3:2} · Mood classifier</h3>
+   <p class="small">Same algorithm, 3 classes (negative / neutral / positive), ${ML.n.mood} labeled sentences. In the app it’s blended 70/30 with a word lexicon so unfamiliar words still count.</p>
+   <div class="kv"><span>Held-out accuracy (${ML.n.moodTest} sentences)</span><b>${pc(M.acc)}</b></div>
+   <div class="kv"><span>5-fold cross-validation</span><b>${pc(ML.moodCV.mean)} ± ${Math.round(ML.moodCV.sd*100)}</b></div>
+   <div class="kv"><span>Word-lexicon only (baseline)</span><b>${pc(ML.lexAcc)}</b></div>
+   <h3>${TF.ready?4:3} · Learning from friends’ feedback</h3>
+   <p class="small">After a nudge, the friend answers one question: were they going through something, or fine? That single bit goes back to ${esc(S.user.name||'the user')}’s phone, where an <b>online multiplicative-weights update</b> changes how much Echo trusts each signal <i>for this one person</i>, and moves their personal nudge threshold.</p>
+   ${wBars}
+   <div class="kv"><span>Personal nudge threshold</span><b>${(st.H||CFG.H).toFixed(2)} <span class="muted small">(started at ${CFG.H})</span></b></div>
+   <div class="kv"><span>Feedback received</span><b>${fbs.length} (${fbs.filter(f=>f.useful).length} helpful, ${fbs.filter(f=>!f.useful).length} false alarm)</b></div>
+   ${(()=>{const L=UI.learnStats??=learningTrial();return `<p class="small"><b>Tested over ${L.runs} simulated runs:</b> a cold triggered a nudge in ${L.firstCold}/${L.runs}. After one “They were fine,” Echo stayed quiet through the next cold in <b>${L.quietAfter}/${L.runs}</b>, and still caught a real hard stretch in <b>${L.stillCatches}/${L.runs}</b>. Word tone is anchored and can’t be learned away, so what someone says always counts.</p>`;})()}
+   <div class="callout small"><b>Watch it learn.</b> 1) Jordan gets a cold: the voice sounds flat and tired, but the words are upbeat. Echo nudges Alex. 2) On Alex’s phone, tap <i>They were fine</i>. 3) Jordan catches another cold and Echo stays quiet, while words like “I’m such a failure” still count fully.
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn primary" data-act="cold-demo">1 · Jordan gets a cold</button><button class="btn" data-act="cold-again" ${fbs.length?'':'disabled'}>3 · Another cold</button></div>
+    ${UI.coldAgain?`<p style="margin:8px 0 0"><b>${UI.coldAgain==='quiet'?'Result: no nudge this time. Echo learned that a croaky voice alone isn’t a sign Jordan is struggling.':'Result: Echo still nudged. Give one more “They were fine” and it will adapt further.'}</b></p>`:''}</div>
+   <div class="callout warn small"><b>Honest limits.</b> Our team wrote and labeled the training sentences, so real teen messages with slang and sarcasm will score lower than this. Next step: a consented pilot with sentences labeled by school counselors, plus public research data on cognitive distortions (Shreevastava &amp; Foltz, 2021). The crisis safety layer stays rule-based on purpose: we don’t let a learned model decide who is in danger.</div>`;
+}
+
+/* ---------- Bias lab: synthetic fairness audit ---------- */
+const GROUPS=[
+ {label:'Lower-pitched voices',p:[115,12],pv:[2.4,.4],r:[4.6,.4],pa:[.20,.04],e:[-25,3],m:[.25,.15]},
+ {label:'Higher-pitched voices',p:[210,18],pv:[3.4,.5],r:[4.7,.4],pa:[.19,.04],e:[-25,3],m:[.25,.15]},
+ {label:'Fast talkers',p:[160,40],pv:[3.0,.5],r:[5.8,.4],pa:[.14,.03],e:[-23,3],m:[.25,.15]},
+ {label:'Slower / multilingual speakers',p:[160,40],pv:[2.6,.5],r:[3.6,.35],pa:[.30,.05],e:[-26,3],m:[.2,.15]},
+ {label:'Quiet / soft-spoken',p:[165,40],pv:[2.5,.4],r:[4.3,.4],pa:[.24,.05],e:[-32,2.5],m:[.2,.15]},
+];
+function popFlags(f){ return (f.rate<3.7)+(f.pause>0.30)+(f.pitchVar<2.2)+(f.energy<-31)+(f.mood<-0.1); }
+function runPop(days){ const flags=[]; for(let d=0;d<days.length;d++){ flags.push(popFlags(days[d])>=2); if(d>=CFG.CAL&&flags.slice(-5).filter(Boolean).length>=CFG.PERSIST) return d+1; } return -1; }
+function runEcho(days){ const st=newEngine(); for(let d=0;d<days.length;d++){ if(engineStep(st,days[d],null).fire) return d+1; } return -1; }
+function simulate(seed,N=200){
+  const r=rng(seed), ONSET=16, out=[];
+  for(const G of GROUPS){
+    const t={label:G.label,pop:{fa:0,det:0,lat:[]},echo:{fa:0,det:0,lat:[]},h:0,d:0};
+    for(let i=0;i<N;i++){
+      const g=a=>a[0]+a[1]*gauss(r);
+      const b={pitch:g(G.p),pitchVar:Math.max(1.2,g(G.pv)),rate:Math.max(2.4,g(G.r)),pause:clamp(g(G.pa),.05,.6),energy:g(G.e),mood:clamp(g(G.m),-.5,.8)};
+      const drift=r()<0.3, k=0.6+0.6*r(), days=[];
+      for(let d=1;d<=30;d++) days.push(dayFeatures(b,drift&&d>=ONSET?Math.min(1,(d-ONSET+1)/4)*k:0,r));
+      for(const [key,fn] of [['pop',runPop],['echo',runEcho]]){
+        const a=fn(days);
+        if(drift){ if(a>=ONSET){t[key].det++;t[key].lat.push(a-ONSET+1);} else if(a>0) t[key].fa+=0; }
+        else if(a>0) t[key].fa++;
+      }
+      drift?t.d++:t.h++;
+    }
+    out.push(t);
+  }
+  return out;
+}
+function labFair(){
+  if(!UI.fair) UI.fair=simulate(UI.seed);
+  const F=UI.fair, pct=(a,b)=>b?Math.round(a/b*100):0;
+  const fa=F.map(t=>({p:pct(t.pop.fa,t.h),e:pct(t.echo.fa,t.h)})), max=Math.max(10,...fa.map(x=>Math.max(x.p,x.e)));
+  const gapP=Math.max(...fa.map(x=>x.p))-Math.min(...fa.map(x=>x.p)), gapE=Math.max(...fa.map(x=>x.e))-Math.min(...fa.map(x=>x.e));
+  return `<div class="callout"><b>Question judges ask:</b> “How do you prevent algorithmic bias?” Our answer: Echo never compares you to other people. It compares you to <i>you</i>. This lab tests that claim.</div>
+   <p class="small">We simulate <b>${F.length*200} synthetic teens</b> in 5 voice groups over 30 days of check-ins. 30% start a real low-mood drift on day 16. Two models watch them:
+   a <b>one-size-fits-all</b> model with population thresholds (slow pace, long pauses, flat or quiet voice), and <b>Echo’s personal baseline</b>.</p>
+   <h3>False alarms by group <span class="small muted">(healthy teens wrongly flagged)</span></h3>
+   <div class="legend"><span style="--c:var(--coral)">One-size-fits-all</span><span style="--c:var(--sage2)">Echo personal baseline</span></div>
+   <div class="fair">${F.map((t,i)=>`<span>${t.label}</span><div class="bars" style="padding-right:46px"><div class="bar" style="width:${fa[i].p/max*100}%;background:var(--coral)"><em style="color:var(--coral)">${fa[i].p}%</em></div><div class="bar" style="width:${fa[i].e/max*100}%;background:var(--sage2)"><em style="color:var(--sage)">${fa[i].e}%</em></div></div>`).join('')}</div>
+   <div style="display:flex;gap:12px;flex-wrap:wrap;margin:10px 0">
+    <div class="card" style="flex:1;margin:0"><div class="eyebrow">Fairness gap, one-size</div><div class="big" style="color:var(--coral)">${gapP} pts</div><div class="small muted">worst minus best group</div></div>
+    <div class="card" style="flex:1;margin:0"><div class="eyebrow">Fairness gap, Echo</div><div class="big" style="color:var(--sage)">${gapE} pts</div><div class="small muted">worst minus best group</div></div></div>
+   <h3>Does it still catch real drift?</h3>
+   <table class="tbl"><tr><th>Group</th><th>Caught (one-size)</th><th>Caught (Echo)</th><th>Echo median days to nudge</th></tr>
+   ${F.map(t=>`<tr><td>${t.label}</td><td>${pct(t.pop.det,t.d)}%</td><td><b>${pct(t.echo.det,t.d)}%</b></td><td>${t.echo.lat.length?median(t.echo.lat):'—'}</td></tr>`).join('')}</table>
+   <button class="btn" data-act="fair-rerun">Re-run with a new random seed</button>
+   <div class="callout warn small"><b>Honest limits.</b> This is a synthetic stress test of the design, not clinical validation. Next step: an IRB-approved pilot with real, consenting students and a counselor in the loop, and auditing results by age, gender, language and disability.</div>
+   <h3>Other bias safeguards</h3><ul class="tight small">
+   <li><b>No demographic inputs.</b> Echo never asks or infers race, gender, accent or language.</li>
+   <li><b>Pitch is measured in semitones</b> relative to each person’s own median, so naturally high or low voices are treated the same.</li>
+   <li><b>Robust statistics</b> (median and MAD) so one loud or noisy day can’t skew someone’s normal.</li>
+   <li><b>Human in the loop.</b> Echo never decides anything about a person. It only asks a friend to say hi.</li>
+   <li><b>Safety layer is rule-based and auditable</b>, tuned for recall, and reviewed against crisis-line safe-messaging guidance.</li></ul>`;
+}
+function labPrivacy(){
+  const last=S.inbox.at(-1);
+  return `<div style="display:flex;gap:12px;flex-wrap:wrap">
+    <div class="card" style="flex:1;margin:0"><div class="eyebrow">Network requests</div><div class="big" id="netL">${NET.count}</div><div class="small muted">made by Echo since this page opened</div></div>
+    <div class="card" style="flex:1;margin:0"><div class="eyebrow">Audio stored</div><div class="big">0 B</div><div class="small muted">mic buffers zeroed after analysis</div></div></div>
+   <h3>Last message that left the phone</h3>
+   ${last?`<div class="payload">${esc(JSON.stringify({type:last.type,from:last.from,message:last.message},null,1))}</div><p class="small muted">${JSON.stringify({type:last.type,from:last.from,message:last.message}).length} bytes to ${esc(last.to.join(', '))}. In production this travels end-to-end encrypted. This prototype passes it phone-to-phone on one screen.</p>`:'<p class="small muted">Nothing yet. Nudges are the only thing that ever leaves the phone.</p>'}
+   <h3>Privacy event log</h3>
+   ${S.log.slice().reverse().slice(0,18).map(l=>`<div class="logline"><time>${fmtTime(l.t)}</time><span>${esc(l.msg)}</span></div>`).join('')||'<p class="small muted">No events yet.</p>'}
+   <h3>Methods</h3><ul class="tight small">
+   <li><b>On-device processing</b>: all AI runs in the browser on the phone. Zero servers, zero cloud AI.</li>
+   <li><b>Ephemeral audio</b>: raw audio exists only in RAM for about 30 seconds, then is overwritten with zeros.</li>
+   <li><b>Data minimization</b>: 6 numbers per check-in. Friends get one fixed sentence.</li>
+   <li><b>Consent and control</b>: the user picks who’s nudged, can turn nudges off, export or delete everything.</li>
+   <li><b>Laws we designed for</b>: COPPA (13+ only), FERPA if schools deploy it, the FTC Health Breach Notification Rule for health apps. HIPAA usually doesn’t cover consumer apps, so we hold ourselves to it anyway.</li>
+   <li><b>Production plan</b>: device encryption (iOS Keychain / Android Keystore), end-to-end encrypted nudges, no ads, no data sales.</li></ul>`;
+}
+function labCard(){
+  return `<h3 style="margin-top:0">Intended use</h3><p class="small">Help teens aged 13+ notice when a friend has drifted from their own normal, and coach them to check in and reach real help. Not a diagnostic or medical device, and not a replacement for a counselor or therapist.</p>
+   <h3>The AI, in plain terms</h3><ul class="tight small">
+   <li><b>Voice signal processing</b>: pitch by normalized autocorrelation; syllable rate from energy-envelope peaks; pause ratio from silent gaps of 250 ms or more; vocal energy in dBFS.</li>
+   <li><b>Personal anomaly detection</b>: robust z-scores against the person’s own median and MAD from up to 21 recent normal check-ins.</li>
+   <li><b>Change-point detection</b>: CUSUM (Page, 1954) on a direction-weighted concern score. Needs a sustained drift, never a single day.</li>
+   <li><b>Fine-tuned transformer</b>: MiniLM-L6 (22.7M parameters) fine-tuned in PyTorch on 2,024 real patient messages labeled for 10 cognitive distortions (Shreevastava &amp; Foltz, 2021). Int8-compressed and run by our own JavaScript transformer engine, verified against PyTorch. Combined with the starter model (ensemble) to handle casual teen language.</li>
+   <li><b>Starter text models</b>: two multinomial logistic-regression classifiers (thinking traps, 10 classes; mood, 3 classes) trained on-device with SGD on 235 labeled sentences. Evaluated with a held-out split and 5-fold cross-validation. See the ML models tab.</li>
+   <li><b>Online learning from feedback</b>: a multiplicative-weights (Hedge) update personalizes how much Echo trusts each voice signal, using a 1-bit answer from the friend. Word tone is locked so it can’t be learned away.</li>
+   <li><b>Rule-based on purpose</b>: bullying context and the crisis-language safety layer, because they must be predictable and auditable.</li>
+   <li><b>Co-pilot</b>: rule-based feedback built on supportive-listening techniques (open questions, validation, reflection) and the ACT model (Acknowledge, Care, Tell).</li></ul>
+   <h3>Why these voice features?</h3><p class="small">Speech research links depression to flatter pitch, slower speech, longer pauses and lower energy (Cummins et al., 2015). Those links vary a lot <i>between</i> people, which is exactly why Echo uses each person’s own baseline.</p>
+   <h3>Limitations</h3><ul class="tight small"><li>Colds, noisy rooms or a new phone can shift voice features. Calibration and the persistence rule soften this.</li><li>The text models were trained on 235 sentences our team wrote and labeled. Expect lower accuracy on real teen slang and sarcasm. English only for now.</li><li>Not yet clinically validated. A pilot study comes before any real launch.</li></ul>
+   <h3>References</h3>
+   <p class="ref">Burke, L. &amp; Weill, B. <i>Information Technology and Artificial Intelligence for the Health Professions.</i> Pearson.</p>
+   <p class="ref">CDC (2024). <i>Youth Risk Behavior Survey Data Summary &amp; Trends: 2013–2023.</i></p>
+   <p class="ref">Cummins, N. et al. (2015). A review of depression and suicide risk assessment using speech analysis. <i>Speech Communication</i>, 71, 10–49.</p>
+   <p class="ref">Shreevastava, S. &amp; Foltz, P. (2021). Detecting cognitive distortions from patient-therapist interactions. <i>CLPsych Workshop, ACL</i>.</p>
+   <p class="ref">Littlestone, N. &amp; Warmuth, M. (1994). The weighted majority algorithm. <i>Information and Computation</i>, 108(2).</p>
+   <p class="ref">Page, E. S. (1954). Continuous inspection schemes. <i>Biometrika</i>, 41, 100–115.</p>
+   <p class="ref">Beck, A. T. (1963); Burns, D. (1980). Cognitive distortions and CBT. Cleveland Clinic, <i>CBT: Cognitive Distortions</i>.</p>
+   <p class="ref">NHS Every Mind Matters, <i>Reframing unhelpful thoughts</i>; TherapistAid, <i>Putting Thoughts on Trial</i>.</p>
+   <p class="ref">Dazzi, T. et al. (2014). Does asking about suicide induce suicidal ideation? <i>Psychological Medicine</i>, 44(16).</p>
+   <p class="ref">988 Suicide &amp; Crisis Lifeline; Crisis Text Line; StopBullying.gov; SOS Signs of Suicide (ACT).</p>`;
+}
+
+/* =========================================================================
+   EVENTS
+   ========================================================================= */
+function render(){ renderA(); renderB(); renderL(); document.querySelectorAll('.switcher button').forEach(b=>b.classList.toggle('on',b.dataset.v===document.body.dataset.view)); }
+function setPath(o,p,v){ const k=p.split('.'); let x=o; for(let i=0;i<k.length-1;i++) x=x[k[i]]; x[k.at(-1)]=v; }
+const ACT={
+  'view':a=>{document.body.dataset.view=a.dataset.v;render();},
+  'demo-load':()=>{loadDemo();toast('Jordan’s story loaded: 10 normal days. Press Next day.');},
+  'demo-next':()=>demoNext(),
+  'demo-crisis':()=>{demoCrisis();},
+  'reset':()=>{ if(confirm('Reset Echo and delete all data on this device?')){ S=fresh(); UI.result=null; UI.rec='idle'; UI.inbox=[]; UI.co={draft:'',reply:'',crisis:false}; UI.rf={step:0,thought:'',dist:[],evFor:'',evAgainst:'',friend:'',reframe:'',before:75,after:50}; UI.aTab='home'; UI.bTab='circle'; save(); } },
+  'start-real':()=>{S.mode='onboard';UI.onb={name:'',friends:'',adult:'',adultPhone:'',age:false,nudge:true,emerg:true};save();},
+  'onb-toggle':a=>{const k=a.dataset.k; if(UI.onb[k]===undefined) UI.onb[k]=true; UI.onb[k]=!UI.onb[k]; a.classList.toggle('on',UI.onb[k]);},
+  'start-pilot':()=>{S.mode='onboard-pilot';UI.onb={pid:'',age:false,consent:false};save();},
+  'reset-welcome':()=>{S.mode=null;save();},
+  'pilot-done':()=>{
+    const o=UI.onb, id=(o.pid||'').trim().toUpperCase();
+    if(!/^[A-Z0-9-]{2,6}$/.test(id)){toast('Enter the participant code your team lead gave you (like P03).');return;}
+    if(!o.age||!o.consent){toast('Both boxes are required to join the pilot.');return;}
+    S.mode='real'; S.pilot={id,start:Date.now()};
+    S.user={name:id,friends:[],adult:{name:'',phone:''},consentNudge:true,consentEmergency:false};
+    S.eng=newEngine(); logEvent('setup',`Joined pilot as ${id}. Shadow mode: nobody is ever contacted.`); save();
+  },
+  'survey':a=>{UI.survey[a.dataset.k]=a.dataset.v; a.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.toggle('g',c===a));},
+  'pilot-export':()=>{
+    const blob=new Blob([pilotCSV()],{type:'text/csv'}), a=document.createElement('a');
+    a.href=URL.createObjectURL(blob); a.download=`echo-pilot-${S.pilot.id}-${new Date().toISOString().slice(0,10)}.csv`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    logEvent('export','Pilot CSV exported to this device (numbers only, no notes, no audio).'); save();
+  },
+  'onb-done':()=>{
+    const o=UI.onb; if(!o.name.trim()){toast('Add your first name.');return;} if(!o.age){toast('Echo is for ages 13 and up.');return;}
+    S.mode='real'; S.user={name:o.name.trim(),friends:o.friends.split(',').map(s=>s.trim()).filter(Boolean).slice(0,3).map(n=>({name:n,nudge:true})),adult:{name:o.adult.trim(),phone:o.adultPhone.trim()},consentNudge:o.nudge!==false,consentEmergency:o.emerg!==false};
+    S.eng=newEngine(); logEvent('setup','Setup complete. Everything stays on this phone.'); save();
+  },
+  'atab':(a,e)=>{e.preventDefault();UI.aTab=a.dataset.t;if(UI.aTab!=='home')UI.rec=R?UI.rec:'idle';renderA();},
+  'btab':a=>{UI.bTab=a.dataset.t;UI.bannerB=null;renderB();},
+  'ltab':a=>{UI.lTab=a.dataset.t;renderL();},
+  'rec-start':()=>recStart(),
+  'rec-stop':()=>recStop(),
+  'rec-cancel':()=>{UI.rec='idle';UI.live=null;UI.note='';renderA();},
+  'type-instead':()=>{UI.rec='typing';UI.note='';renderA();},
+  'save-voice':()=>saveCheckin('voice'),
+  'save-typed':()=>saveCheckin('typed'),
+  'dismiss-result':()=>{UI.result=null;renderA();},
+  'reframe-from':a=>{const e=S.checkins.find(x=>String(x.id)===a.dataset.id); UI.rf={step:1,thought:e.note,dist:e.text.distortions,evFor:'',evAgainst:'',friend:'',reframe:'',before:75,after:50}; UI.aTab='reframe'; renderA();},
+  'rf-analyze':()=>{ if(!UI.rf.thought.trim()){toast('Write the thought first.');return;} const a=analyzeText(UI.rf.thought); if(a.crisis){triggerCrisis(false);save();return;} UI.rf.dist=a.distortions; UI.rf.step=1; renderA(); },
+  'rf-next':()=>{UI.rf.step++;renderA();},
+  'rf-finish':()=>{ if(!UI.rf.reframe.trim()){toast('Write your balanced thought first.');return;} S.reframes.push({t:Date.now(),thought:UI.rf.thought,reframe:UI.rf.reframe,before:UI.rf.before,after:UI.rf.after}); UI.rf.step=4; logEvent('clarity',`Clarity reframe saved on device (belief ${UI.rf.before}% → ${UI.rf.after}%).`); save(); },
+  'rf-reset':()=>{UI.rf={step:0,thought:'',dist:[],evFor:'',evAgainst:'',friend:'',reframe:'',before:75,after:50};renderA();},
+  'toggle-friend':a=>{const f=S.user.friends[+a.dataset.i]; f.nudge=!f.nudge; logEvent('consent',`${f.name} ${f.nudge?'can':'can no longer'} receive nudges.`); save();},
+  'toggle-consent':a=>{const k=a.dataset.k; S.user[k]=!S.user[k]; logEvent('consent',`${k==='consentNudge'?'Drift nudges':'Emergency alerts'} turned ${S.user[k]?'on':'off'}.`); save();},
+  'export':()=>{ const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='echo-my-data.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); logEvent('export','You exported your data (saved locally, not uploaded).'); save(); },
+  'delete-all':()=>{ if(confirm('Delete every check-in, setting and log on this phone? This can’t be undone.')){ localStorage.removeItem(KEY); S=fresh(); UI.result=null; save(); toast('Everything deleted.'); } },
+  'help-now':()=>{triggerCrisis(true);save();},
+  'crisis-notify':()=>{sendNudge('urgent');S.crisis.notified=true;save();},
+  'crisis-close':()=>{S.crisis.active=false;logEvent('safety','Get Help screen closed by user.');save();},
+  'use-opener':a=>{UI.co.draft=a.dataset.o;renderB();const d=$('#draft');if(d){d.focus();d.scrollIntoView({block:'center'});}},
+  'analyze-reply':()=>analyzeReply(),
+  'co-reset':()=>{UI.co={draft:'',reply:'',crisis:false};S.inbox=S.inbox.filter(m=>m.type!=='urgent_support');save();},
+  'nudge-fb':a=>{
+    const m=S.inbox[+a.dataset.i], useful=a.dataset.v==='1'; m.feedback=useful;
+    const rec=learnFromFeedback(S.eng,useful);
+    logEvent('learn',`${friendName()} → ${S.user.name}’s phone: {"type":"nudge_feedback","useful":${useful}} (1 bit). On-device model updated${rec?`: threshold ${rec.H0.toFixed(2)} → ${rec.H.toFixed(2)}`:''}.`);
+    UI.lTab='ml'; save(); toast(useful?'Feedback saved. Echo reinforced these signals.':'Feedback saved. Echo learned this was a false alarm.');
+  },
+  'teen-check':async a=>{a.disabled=true;UI.teen=await teenCheck(a);renderL();},
+  'tf-verify':a=>{a.disabled=true;a.textContent='Running…';setTimeout(()=>{UI.parity=tfParity();renderL();},50);},
+  'cold-demo':()=>demoCold(),
+  'cold-again':()=>demoColdAgain(),
+  'fair-rerun':()=>{UI.seed=Math.floor(Math.random()*1e6);UI.fair=simulate(UI.seed);renderL();},
+};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act]'); if(!a) return; const f=ACT[a.dataset.act]; if(f){ if(a.tagName==='A'&&a.getAttribute('href')==='#') e.preventDefault(); f(a,e);} });
+document.addEventListener('input',e=>{
+  const b=e.target.dataset.bind; if(!b) return;
+  setPath(UI,b,e.target.type==='range'?+e.target.value:e.target.value);
+  if(e.target.dataset.show) $(e.target.dataset.show).textContent=e.target.value+'%';
+  if(b==='co.draft') $('#draftFb').innerHTML=draftFeedback(UI.co.draft);
+  if(b==='rf.reframe') $('#rfFb').innerHTML=reframeFeedback(UI.rf.reframe);
+  if(b==='mlTry') $('#mlTryOut').innerHTML=tryOut(UI.mlTry);
+});
+document.addEventListener('keydown',e=>{
+  if(/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();demoNext();}
+});
+setInterval(()=>{const a=$('#netA'),l=$('#netL'); if(a)a.textContent=NET.count; if(l)l.textContent=NET.count;},1500);
+render();
+</script>
+</body>
+</html>
